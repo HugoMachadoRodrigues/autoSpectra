@@ -67,3 +67,6 @@ results/
 # Other model/output roots (e.g. models_kssl/ from --out-dir). Same rule as
 # models/: trained artefacts and CV results stay local.
 models_*/
+
+# Manuscript figures (tools/figures/make_all.sh)
+paper_figures/
