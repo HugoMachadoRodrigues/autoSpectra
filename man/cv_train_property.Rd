@@ -15,6 +15,8 @@ cv_train_property(
   groups = NULL,
   X_lib = NULL,
   lib_groups = NULL,
+  lib_datasets = NULL,
+  datasets = NULL,
   pca_scale = FALSE,
   ...
 )
@@ -48,6 +50,12 @@ basis. \code{NULL} fits the PCA on the fold's training rows only.}
 
 \item{lib_groups}{Sample group per row of \code{X_lib}, on the same labels
 as \code{groups}}
+
+\item{lib_datasets, datasets}{Contributing dataset of each row of
+\code{X_lib} and of \code{X}. When both are given (leave-one-dataset-out),
+every library spectrum of a dataset in the test fold is left out of the
+PCA, labelled for this property or not, so the held-out dataset is unseen
+by every fitted step.}
 
 \item{pca_scale}{Scale each band to unit variance before the PCA (the OSSL
 choice; see \code{.fit_pca()})}
