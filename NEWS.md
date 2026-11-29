@@ -29,6 +29,10 @@
   datasets (17 VisNIR, 34 MIR), on the scale of the 10-fold table. The
   PCA-VAE's advantage under random CV does not carry over to unseen datasets.
   `tools/benchmark_table.R --lodo-dir <dir>` reads the per-property runs.
+* New `tools/lodo_table.R` prints the full leave-one-dataset-out table for
+  every property and family, and `tools/window_cv_table.R` compares each
+  window model with the full-range PCA-VAE under 10-fold CV on identical folds
+  (paired Wilcoxon test). Both read fold metrics only, never samples.
 * README: the Cubist / PCA-VAE comparison now uses Safanelli's protocol (random
   10-fold CV with refitting, identical folds) on all 141 models of the paper's
   S2 Table, with a paired Wilcoxon test: the PCA-VAE is significantly better in
