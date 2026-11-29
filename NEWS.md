@@ -22,6 +22,17 @@
   A model without the limit (v0.5.0 or older) falls back to the Q-statistic
   alone, with a one-time message. The package itself ships no data.
 
+## Leave-one-dataset-out: the held-out dataset stays out of the PCA
+
+* With `--pca-fit library`, a leave-one-dataset-out fold left out of the PCA
+  only the test samples, that is, the held-out dataset's samples measured for
+  the property. Its other spectra still shaped the components. Now every
+  spectrum of a held-out dataset is left out (`cv_train_property()` gains
+  `lib_datasets` and `datasets`; the run records `pca_fit = "library minus
+  test datasets"`). Random 10-fold CV is unchanged.
+* Each fold also records `n_pca` (spectra in the fold's PCA) and `n_clipped`
+  (test predictions limited to the training range on the modelling scale).
+
 ## Documentation
 
 * README: leave-one-dataset-out now covers every family (Cubist, PCA-VAE and

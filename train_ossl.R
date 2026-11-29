@@ -241,12 +241,15 @@ message("  PCA fit       : ", PCA_FIT, if (PCA_SCALE) ", bands scaled" else "")
 
 # Library for the PCA of the Cubist / PCA-VAE families (--pca-fit library):
 # every spectrum of the sensor, labelled or not. NULLs otherwise.
-.pca_library <- function(fam, pp) {
+.pca_library <- function(fam, pp, joined_df = NULL) {
   if (PCA_FIT != "library" || !fam$algorithm %in% c("cubist_pca", "pca_vae"))
-    return(list(X = NULL, groups = NULL))
+    return(list(X = NULL, groups = NULL, datasets = NULL))
   message("  PCA library: ", sum(pp$has_spectra), " spectra",
           if (PCA_SCALE) ", bands scaled" else "")
-  list(X = pp$X[pp$has_spectra, , drop = FALSE], groups = pp$groups[pp$has_spectra])
+  ds <- if (!is.null(joined_df) && "dataset.code_ascii_txt" %in% names(joined_df))
+    joined_df[["dataset.code_ascii_txt"]][pp$has_spectra]
+  list(X = pp$X[pp$has_spectra, , drop = FALSE], groups = pp$groups[pp$has_spectra],
+       datasets = ds)
 }
 
 .train_family_single <- function(family_id, props, joined_df) {
@@ -323,7 +326,7 @@ message("  PCA fit       : ", PCA_FIT, if (PCA_SCALE) ", bands scaled" else "")
   pp   <- .family_training_inputs(fam, joined_df)
   masked <- identical(fam$algorithm, "vae_masked")
   X    <- if (masked) pp$X_raw else pp$X
-  lib   <- .pca_library(fam, pp)
+  lib   <- .pca_library(fam, pp, joined_df)
   X_lib <- lib$X; g_lib <- lib$groups
 
   cv_summaries <- list()
@@ -347,6 +350,7 @@ message("  PCA fit       : ", PCA_FIT, if (PCA_SCALE) ", bands scaled" else "")
     y_k  <- y[keep]; X_k <- X[keep, , drop = FALSE]
     g_k  <- pp$groups[keep]
 
+    ds <- NULL
     folds <- if (LODO &&
                  "dataset.code_ascii_txt" %in% names(joined_df)) {
       ds <- joined_df[["dataset.code_ascii_txt"]][keep]
@@ -360,7 +364,10 @@ message("  PCA fit       : ", PCA_FIT, if (PCA_SCALE) ", bands scaled" else "")
       cv_train_property(X_k, y_k, family_id, prop, folds, fam,
                         mask   = if (masked) pp$mask[keep, , drop = FALSE],
                         groups = g_k,
-                        X_lib = X_lib, lib_groups = g_lib, pca_scale = PCA_SCALE,
+                        X_lib = X_lib, lib_groups = g_lib,
+                        # LODO: the whole held-out dataset stays out of the PCA
+                        lib_datasets = if (!is.null(ds)) lib$datasets,
+                        datasets = ds, pca_scale = PCA_SCALE,
                         epochs = EPOCHS, batch_size = BATCH,
                         patience_es = PAT_ES, patience_rl = PAT_LR,
                         latent_dim = LATENT, kl_beta = KL_BETA,
