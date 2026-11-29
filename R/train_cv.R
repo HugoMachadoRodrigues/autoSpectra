@@ -92,6 +92,11 @@ stratified_kfold <- function(dataset_col, k = 10L, seed = 42L) {
 #'   basis. \code{NULL} fits the PCA on the fold's training rows only.
 #' @param lib_groups Sample group per row of \code{X_lib}, on the same labels
 #'   as \code{groups}
+#' @param lib_datasets,datasets Contributing dataset of each row of
+#'   \code{X_lib} and of \code{X}. When both are given (leave-one-dataset-out),
+#'   every library spectrum of a dataset in the test fold is left out of the
+#'   PCA, labelled for this property or not, so the held-out dataset is unseen
+#'   by every fitted step.
 #' @param pca_scale Scale each band to unit variance before the PCA (the OSSL
 #'   choice; see \code{.fit_pca()})
 #' @param ... Extra args forwarded to per-fold trainers
@@ -105,6 +110,7 @@ stratified_kfold <- function(dataset_col, k = 10L, seed = 42L) {
 cv_train_property <- function(X, y, family_id, prop, folds, fam,
                               mask = NULL, groups = NULL,
                               X_lib = NULL, lib_groups = NULL,
+                              lib_datasets = NULL, datasets = NULL,
                               pca_scale = FALSE, ...) {
   algo  <- fam$algorithm %||% "vae"
   k     <- length(folds)
@@ -123,7 +129,9 @@ cv_train_property <- function(X, y, family_id, prop, folds, fam,
       next
     }
     X_pca <- if (!is.null(X_lib) && algo %in% c("cubist_pca", "pca_vae"))
-      X_lib[!(lib_groups %in% groups[te]), , drop = FALSE]
+      X_lib[.pca_library_rows(lib_groups, groups[te], lib_datasets,
+                              if (!is.null(datasets)) datasets[te]), , drop = FALSE]
+    n_pca <- if (is.null(X_pca)) length(tr) else nrow(X_pca)
 
     if (identical(algo, "vae_masked")) {
       mk <- if (is.null(mask)) mask_from_coverage(X) else mask
@@ -150,7 +158,9 @@ cv_train_property <- function(X, y, family_id, prop, folds, fam,
     rm(X_pca)
     # Every worker returns its test predictions in original units in $.oof;
     # they go into the pooled metrics and are dropped from what is saved.
+    mets$n_pca <- n_pca
     if (!is.null(mets$.oof)) {
+      mets$n_clipped <- mets$.oof$n_clipped
       oof_obs[te]    <- mets$.oof$obs
       oof_pred[te]   <- mets$.oof$pred
       oof_obs_m[te]  <- mets$.oof$obs_m
@@ -173,8 +183,20 @@ cv_train_property <- function(X, y, family_id, prop, folds, fam,
     pooled$log_scale <- .pooled_oof_metrics(oof_obs_m, oof_pred_m)
   rm(oof_obs, oof_pred, oof_obs_m, oof_pred_m)
   list(per_fold = fold_mets, mean_sd = agg, pooled = pooled,
-       pca_fit = if (is.null(X_lib)) "training rows" else "library minus test fold",
+       pca_fit = if (is.null(X_lib)) "training rows"
+                 else if (!is.null(lib_datasets) && !is.null(datasets)) "library minus test datasets"
+                 else "library minus test fold",
        pca_scale = isTRUE(pca_scale))
+}
+
+# Library rows that may enter a fold's PCA: never a test sample, and with
+# datasets given (leave-one-dataset-out) no spectrum of a test dataset either.
+.pca_library_rows <- function(lib_groups, test_groups, lib_datasets = NULL,
+                              test_datasets = NULL) {
+  keep <- !(lib_groups %in% test_groups)
+  if (!is.null(lib_datasets) && !is.null(test_datasets))
+    keep <- keep & !(lib_datasets %in% unique(test_datasets))
+  keep
 }
 
 # Metrics of all out-of-fold predictions taken together (original units).
@@ -193,11 +215,14 @@ cv_train_property <- function(X, y, family_id, prop, folds, fam,
 # calibration range) as metrics_original_scale() scores them.
 .oof_pair <- function(y_te, yhat, prop, bounds) {
   pm <- yhat
-  if (!is.null(bounds) && is.finite(bounds$lo) && is.finite(bounds$hi))
+  n_clip <- 0L
+  if (!is.null(bounds) && is.finite(bounds$lo) && is.finite(bounds$hi)) {
+    n_clip <- sum(is.finite(yhat) & (yhat < bounds$lo | yhat > bounds$hi))
     pm <- pmin(pmax(pm, bounds$lo), bounds$hi)
+  }
   list(obs   = invert_target_transform(y_te, prop, bounds = NULL),
        pred  = invert_target_transform(yhat, prop, bounds = bounds),
-       obs_m = y_te, pred_m = pm)
+       obs_m = y_te, pred_m = pm, n_clipped = n_clip)
 }
 
 # ---- Per-fold workers ----------------------------------------------------
