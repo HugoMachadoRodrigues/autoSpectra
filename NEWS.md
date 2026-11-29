@@ -33,6 +33,8 @@
   every property and family, and `tools/window_cv_table.R` compares each
   window model with the full-range PCA-VAE under 10-fold CV on identical folds
   (paired Wilcoxon test). Both read fold metrics only, never samples.
+* New `tools/figures/`: scripts that rebuild the five manuscript figures
+  (`make_all.sh`). Their intermediate files are aggregates only.
 * README: the Cubist / PCA-VAE comparison now uses Safanelli's protocol (random
   10-fold CV with refitting, identical folds) on all 141 models of the paper's
   S2 Table, with a paired Wilcoxon test: the PCA-VAE is significantly better in

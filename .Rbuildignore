@@ -30,3 +30,4 @@
 ^Rplots\.pdf$
 ^\.Rhistory$
 ^\.Rproj\.user$
+^paper_figures$
