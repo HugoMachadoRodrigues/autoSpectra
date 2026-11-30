@@ -8,13 +8,14 @@
 # (checked: the per-fold test sizes must match). These files hold fold metrics
 # only. R2 is the fold-size-weighted mean on the log1p scale for properties in
 # ossl_l1_log_transform and in original units for clay, silt, sand and pH.
-# Each window is compared with the full range by a two-sided exact Wilcoxon
-# signed-rank test on the ten paired fold R2 (p < 0.05: better or worse;
-# otherwise a tie).
+# Each window is compared with the full range by the corrected resampled t-test
+# of tools/paired_test.R on the ten paired fold R2, adjusted with
+# Benjamini-Hochberg over all window comparisons (5% false discovery rate).
 #
 # Usage: Rscript tools/window_cv_table.R [--dir models_paper] [--full-dir models_v2] [--csv out.csv]
 
 suppressPackageStartupMessages(pkgload::load_all(".", quiet = TRUE))
+source("tools/paired_test.R")
 args <- commandArgs(trailingOnly = TRUE)
 opt <- function(f, d) if (f %in% args) args[which(args == f) + 1L] else d
 dir      <- opt("--dir", "models_paper")
@@ -48,23 +49,24 @@ for (sensor in names(windows)) {
       fu <- folds(ff, lg)
       wi <- folds(file.path(dir, fam, "cv10", paste0(p, ".json")), lg)
       if (!identical(fu$n, wi$n)) stop("Folds differ for ", fam, " / ", p)
-      pv <- suppressWarnings(stats::wilcox.test(wi$r2, fu$r2, paired = TRUE, exact = TRUE)$p.value)
-      verdict <- if (is.na(pv) || pv >= 0.05) "tie" else if (stats::median(wi$r2 - fu$r2) > 0) "better" else "worse"
+      pv <- corrected_t_test(wi$r2, fu$r2, fu$n)
       rows[[length(rows) + 1]] <- data.frame(sensor = sensor, window = w, prop = p,
         scale = if (lg) "log1p" else "original", full_R2 = fu$R2, window_R2 = wi$R2,
-        diff = wi$R2 - fu$R2, p = pv, verdict = verdict)
+        diff = wi$R2 - fu$R2, p = pv)
     }
   }
 }
 res <- do.call(rbind, rows)
+res$p_bh <- stats::p.adjust(res$p, "BH")
+res$verdict <- verdict_of(res$p_bh, res$diff)
 
-cat("| Sensor | Window | Properties | Mean R² full range | Mean R² window | Median ΔR² | Better | Tie | Worse |\n")
+cat("| Sensor | Window | Properties | Mean R² full range | Mean R² window | Median ΔR² | Better | No detectable difference | Worse |\n")
 cat("|---|---|---|---|---|---|---|---|---|\n")
 for (w in unique(res$window)) {
   r <- res[res$window == w, ]
   cat(sprintf("| %s | %s | %d | %.3f | %.3f | %+.3f | %d | %d | %d |\n", r$sensor[1], w, nrow(r),
               mean(r$full_R2), mean(r$window_R2), stats::median(r$diff),
-              sum(r$verdict == "better"), sum(r$verdict == "tie"), sum(r$verdict == "worse")))
+              sum(r$verdict == "better"), sum(r$verdict == NO_DIFF), sum(r$verdict == "worse")))
 }
 cat("\nLosses above 0.05 R²:\n")
 for (w in unique(res$window)) {

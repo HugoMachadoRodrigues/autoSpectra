@@ -59,8 +59,8 @@ get_family("OSSL_VisNIR_Cubist")$citation
   window it covers, so instruments that cover only part of the range are
   predicted too, provided their optical response resembles the benchtop
   instruments in OSSL. No OSSL family transfers to a handheld unit with a
-  different response, such as the NeoSpectra (tested on 13 units: the
-  predictions fail, and every scan is flagged out of domain).
+  different response, such as the NeoSpectra (tested on 9 units: the
+  predictions fail, and most scans are flagged out of domain).
 
 ## Your spectra
 

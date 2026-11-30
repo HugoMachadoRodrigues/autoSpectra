@@ -43,13 +43,21 @@
 * New `tools/lodo_table.R` prints the full leave-one-dataset-out table for
   every property and family, and `tools/window_cv_table.R` compares each
   window model with the full-range PCA-VAE under 10-fold CV on identical folds
-  (paired Wilcoxon test). Both read fold metrics only, never samples.
+  (see "Corrected test" below). Both read fold metrics only, never samples.
 * New `tools/figures/`: scripts that rebuild the five manuscript figures
   (`make_all.sh`). Their intermediate files are aggregates only.
 * README: the Cubist / PCA-VAE comparison now uses Safanelli's protocol (random
   10-fold CV with refitting, identical folds) on all 141 models of the paper's
-  S2 Table, with a paired Wilcoxon test: the PCA-VAE is significantly better in
-  116, ties in 22 and is worse in 3. `tools/s2_comparison.R` reports the test.
+  S2 Table: the PCA-VAE is significantly better in 107 and shows no detectable
+  difference in 34. `tools/s2_comparison.R` reports the test.
+* Corrected test: fold differences are tested with the corrected resampled
+  t-test (Nadeau and Bengio, 2003) and Benjamini-Hochberg adjustment
+  (`tools/paired_test.R`), because cross-validation folds share training data.
+  It replaces the paired Wilcoxon test of `tools/s2_comparison.R` and
+  `tools/window_cv_table.R`.
+* New `tools/coverage_delivered.R` (coverage and width of the intervals as
+  delivered), `tools/neospectra_diag.R` (bias of the NeoSpectra transfer) and
+  `tools/filter_counts.R` (laboratory values dropped). Aggregates only.
 * README: the window families are scored on the same held-out samples as the
   full-range model (the text said otherwise).
 * README: the NeoSpectra transfer test is re-run with the current
