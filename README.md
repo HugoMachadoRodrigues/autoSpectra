@@ -53,7 +53,7 @@
 
 All OSSL families are trained on the [Open Soil Spectral Library v1.2](https://docs.soilspectroscopy.org), which each user downloads from the official OSSL storage; autoSpectra never redistributes it. All families are scored on the same held-out samples; Cubist and PCA-VAE are also validated with Safanelli's 10-fold protocol, and every family with leave-one-dataset-out (see [Performance](#performance)).
 
-> **Which family?** For a full-range instrument, use **PCA-VAE**: under Safanelli's 10-fold cross-validation, with the same folds, spectra and principal components as Cubist, it is significantly more accurate in 116 of the 141 models of the paper's S2 Table, ties in 22 and is worse in 3 (see [Performance](#performance)), and its prediction intervals are as well calibrated. On soils from a dataset it never saw (leave-one-dataset-out), neither family is consistently better, and Cubist is often ahead for MIR. **Cubist** remains the reference replication of the published OSSL methodology and needs no Python. When an OSSL-like instrument covers only part of the range (e.g. a Bruker MPA from 800 nm, a PerkinElmer from 1000 nm), use **`predict_soil_agnostic()`**: it sends each spectrum to the PCA-VAE trained on the widest window the spectrum covers, and keeps nearly the full-range accuracy. No OSSL family transfers to an instrument with a different optical response, such as the NeoSpectra handheld: for such an instrument, train a model on its own labelled spectra with `train_sensor_model()` (see [Your own instrument](#your-own-instrument-train_sensor_model)). Always check `predict_applicability()`.
+> **Which family?** For a full-range instrument, use **PCA-VAE**: under Safanelli's 10-fold cross-validation, with the same folds, spectra and principal components as Cubist, it is significantly more accurate in 107 of the 141 models of the paper's S2 Table, with no detectable difference in the other 34 (see [Performance](#performance)), and its prediction intervals are as well calibrated. On soils from a dataset it never saw (leave-one-dataset-out), neither family is consistently better, and Cubist is often ahead for MIR. **Cubist** remains the reference replication of the published OSSL methodology and needs no Python. When an OSSL-like instrument covers only part of the range (e.g. a Bruker MPA from 800 nm, a PerkinElmer from 1000 nm), use **`predict_soil_agnostic()`**: it sends each spectrum to the PCA-VAE trained on the widest window the spectrum covers, and keeps nearly the full-range accuracy. No OSSL family transfers to an instrument with a different optical response, such as the NeoSpectra handheld: for such an instrument, train a model on its own labelled spectra with `train_sensor_model()` (see [Your own instrument](#your-own-instrument-train_sensor_model)). Always check `predict_applicability()`.
 
 ---
 
@@ -184,36 +184,36 @@ Three evaluations, each answering a different question. The numbers below are ge
 
 ### 10-fold cross-validation: Safanelli et al. (2025), our Cubist and the PCA-VAE
 
-Safanelli's protocol on both families: random 10-fold CV with refitting on OSSL v1.2 (the PCA, the Cubist committees and the networks are refitted without the test fold). Cubist and PCA-VAE use **the same folds**, spectra and principal components, so their ten fold R² values are paired; *p* is a two-sided exact Wilcoxon signed-rank test of them (0.002 is the smallest value ten folds allow).
+Safanelli's protocol on both families: random 10-fold CV with refitting on OSSL v1.2 (the PCA, the Cubist committees and the networks are refitted without the test fold). Cubist and PCA-VAE use **the same folds**, spectra and principal components, so their ten fold R² values are paired; *p* is the corrected resampled t-test of Nadeau and Bengio (2003), which allows for the overlap of the training folds, adjusted for the false discovery rate (Benjamini–Hochberg) over the 141 models. The first number of each cell is the squared correlation of the pooled out-of-fold predictions, the metric of the OSSL code; ΔR² uses 1 − SSE/SST.
 `oc` and `n.tot` are on the log1p scale, as the paper reports them; pH and clay in original units.
 
 | Sensor | Property | Safanelli S2 R² / RMSE / CCC | Our Cubist R² / RMSE / CCC | PCA-VAE R² / RMSE / CCC | ΔR² | *p* |
 |---|---|---|---|---|---|---|
-| VisNIR | `oc` | 0.94 / 0.24 / 0.97 | 0.944 / 0.24 / 0.971 | **0.965** / 0.19 / 0.982 | +0.020 | 0.002 |
-| VisNIR | `n.tot` | 0.92 / 0.08 / 0.96 | 0.919 / 0.08 / 0.957 | **0.947** / 0.07 / 0.973 | +0.028 | 0.002 |
-| VisNIR | `ph.h2o` | 0.90 / 0.43 / 0.95 | 0.898 / 0.43 / 0.946 | **0.936** / 0.34 / 0.967 | +0.037 | 0.002 |
-| VisNIR | `clay.tot` | 0.82 / 6.61 / 0.89 | 0.813 / 6.65 / 0.893 | **0.872** / 5.51 / 0.930 | +0.059 | 0.002 |
-| MIR | `oc` | 0.99 / 0.12 / 0.99 | 0.989 / 0.12 / 0.994 | **0.990** / 0.11 / 0.995 | +0.001 | 0.004 |
-| MIR | `n.tot` | 0.97 / 0.06 / 0.98 | 0.969 / 0.06 / 0.984 | **0.971** / 0.05 / 0.985 | +0.002 | 0.002 |
-| MIR | `ph.h2o` | 0.91 / 0.40 / 0.95 | 0.911 / 0.40 / 0.953 | **0.951** / 0.29 / 0.975 | +0.040 | 0.002 |
-| MIR | `clay.tot` | 0.90 / 5.64 / 0.94 | 0.905 / 5.42 / 0.949 | **0.947** / 4.04 / 0.973 | +0.042 | 0.002 |
+| VisNIR | `oc` | 0.94 / 0.24 / 0.97 | 0.944 / 0.24 / 0.971 | **0.965** / 0.19 / 0.982 | +0.020 | < 0.0001 |
+| VisNIR | `n.tot` | 0.92 / 0.08 / 0.96 | 0.920 / 0.08 / 0.957 | **0.947** / 0.07 / 0.973 | +0.028 | < 0.0001 |
+| VisNIR | `ph.h2o` | 0.90 / 0.43 / 0.95 | 0.899 / 0.43 / 0.946 | **0.936** / 0.34 / 0.967 | +0.037 | < 0.0001 |
+| VisNIR | `clay.tot` | 0.82 / 6.61 / 0.89 | 0.816 / 6.65 / 0.893 | **0.873** / 5.51 / 0.931 | +0.059 | < 0.0001 |
+| MIR | `oc` | 0.99 / 0.12 / 0.99 | 0.989 / 0.12 / 0.994 | **0.990** / 0.11 / 0.995 | +0.001 | 0.022 |
+| MIR | `n.tot` | 0.97 / 0.06 / 0.98 | 0.969 / 0.06 / 0.984 | **0.971** / 0.05 / 0.985 | +0.002 | 0.006 |
+| MIR | `ph.h2o` | 0.91 / 0.40 / 0.95 | 0.912 / 0.40 / 0.953 | **0.951** / 0.29 / 0.975 | +0.040 | < 0.0001 |
+| MIR | `clay.tot` | 0.90 / 5.64 / 0.94 | 0.906 / 5.42 / 0.949 | **0.948** / 4.04 / 0.973 | +0.042 | < 0.0001 |
 
 Over all 141 models of the S2 Table (every property of the OSSL VisNIR, MIR and NeoSpectra libraries and of the KSSL subsets):
 
-| Library | Models | PCA-VAE better | Tie | PCA-VAE worse | Mean R² Safanelli | Mean R² our Cubist | Mean R² PCA-VAE |
+| Library | Models | PCA-VAE better | No detectable difference | PCA-VAE worse | Mean R² Safanelli | Mean R² our Cubist | Mean R² PCA-VAE |
 |---|---|---|---|---|---|---|---|
-| VisNIR, OSSL | 23 | 22 | 1 | 0 | 0.722 | 0.712 | 0.771 |
-| MIR, OSSL | 42 | 41 | 1 | 0 | 0.831 | 0.828 | 0.882 |
-| NeoSpectra, OSSL | 29 | 10 | 18 | 1 | 0.598 | 0.596 | 0.616 |
+| VisNIR, OSSL | 23 | 18 | 5 | 0 | 0.722 | 0.712 | 0.771 |
+| MIR, OSSL | 42 | 40 | 2 | 0 | 0.831 | 0.828 | 0.882 |
+| NeoSpectra, OSSL | 29 | 8 | 21 | 0 | 0.598 | 0.596 | 0.616 |
 | VisNIR, KSSL | 6 | 6 | 0 | 0 | 0.862 | 0.859 | 0.894 |
-| MIR, KSSL | 41 | 37 | 2 | 2 | 0.848 | 0.845 | 0.891 |
-| **All** | **141** | **116** | **22** | **3** | | | |
+| MIR, KSSL | 41 | 35 | 6 | 0 | 0.848 | 0.845 | 0.891 |
+| **All** | **141** | **107** | **34** | **0** | | | |
 
-Better / worse: Wilcoxon *p* < 0.05; tie otherwise.
+Better / worse: corrected t-test at a 5% false discovery rate. No detectable difference is not evidence of equivalence. Safanelli's R² are squared correlations; ours are 1 − SSE/SST.
 
-- **The replication reproduces the paper**: median |ΔR²| between our Cubist and the S2 Table is 0.004 over the 141 models, and 122 of them are within 0.02. The largest gaps are small NeoSpectra sets (e.g. `na.ext`, 0.30 against 0.42). Our folds are a little stricter than the paper's, because repeat visits of a LUCAS point (2009/2015) are kept in the same fold.
-- **The PCA-VAE is more accurate**, with everything but the regression model held fixed: significantly better in 116 of 141 models, by at least 0.01 R² in 113 and 0.03 in 82. The gains are largest for texture, pH, exchangeable cations and micronutrients. Where Cubist is already near 0.99 (MIR carbon and nitrogen) the gain is 0.001–0.002: consistent over folds but of no practical importance.
-- **Small libraries are the exception**: on NeoSpectra (about 2,000 soils) 18 of 29 models are ties. The three losses are NeoSpectra Mehlich-3 P (−0.085, a property neither model predicts well) and KSSL MIR Mehlich-3 Ca and Mg (−0.011 each).
+- **The replication reproduces the paper**: median absolute difference in squared correlation between our Cubist and the S2 Table is 0.003 over the 141 models, and 127 of them are within 0.02. The largest gaps are small NeoSpectra sets (e.g. `caco3`, 0.74 against 0.67). Our folds are a little stricter than the paper's, because repeat visits of a LUCAS point (2009/2015) are kept in the same fold.
+- **The PCA-VAE is more accurate**, with everything but the regression model held fixed: significantly better in 107 of 141 models, by at least 0.01 R² in 112 and 0.03 in 82 of all 141. The gains are largest for texture, pH, exchangeable cations and micronutrients. Where Cubist is already near 0.99 (MIR carbon and nitrogen) the gain is 0.001–0.002: consistent over folds but of little practical importance.
+- **Gains are fewer and smaller on the smallest library**: on NeoSpectra (about 2,000 soils) 21 of 29 models show no detectable difference. No model is significantly worse; the largest loss is NeoSpectra Mehlich-3 P (−0.085), a property neither model predicts well.
 
 ### Held-out test set (original units)
 
@@ -320,7 +320,7 @@ This is the hardest test, and the numbers fall accordingly: a model trained on O
 
 ### Transfer to a different instrument (NeoSpectra)
 
-The instrument-range results above crop OSSL spectra, so they test coverage, not a different instrument. To test a genuinely different sensor, the VisNIR models were applied, without any retraining, to the OSSL NeoSpectra library: 8,067 scans of 2,106 soils on 13 NeoSpectra handheld units (1350–2550 nm), none of them in the VisNIR training data. `predict_soil_agnostic()` sends every scan to `OSSL_VisNIR_PCAVAE_1350`, the only window they cover.
+The instrument-range results above crop OSSL spectra, so they test coverage, not a different instrument. To test a genuinely different sensor, the VisNIR models were applied, without any retraining, to the OSSL NeoSpectra library: 8,067 scans of 2,106 soils on 9 NeoSpectra handheld units (1350–2550 nm), none of them in the VisNIR training data. `predict_soil_agnostic()` sends every scan to `OSSL_VisNIR_PCAVAE_1350`, the only window they cover.
 
 | `OSSL_VisNIR_PCAVAE_1350` on NeoSpectra scans | oc | n.tot | ph.h2o | clay.tot |
 |---|---|---|---|---|

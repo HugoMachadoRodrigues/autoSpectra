@@ -12,13 +12,15 @@
 # correlation of all out-of-fold predictions), the R2 of the OSSL code.
 #
 # Cubist and PCA-VAE share their folds (seed 42), so their ten fold R2 values
-# are paired: p_wilcoxon is a two-sided exact Wilcoxon signed-rank test of
-# them (0.002 is the smallest p attainable with ten folds).
+# are paired: p_corrected is the corrected resampled t-test of tools/paired_test.R,
+# p_bh its Benjamini-Hochberg adjustment over all models compared, and verdict
+# the result at a 5% false discovery rate.
 #
 # Usage: Rscript tools/s2_comparison.R [--csv out.csv] [--kssl-dir D] [--ossl-dir D]
 #   (markdown to stdout; the dirs default to models_kssl and models)
 
 suppressPackageStartupMessages(pkgload::load_all(".", quiet = TRUE))
+source("tools/paired_test.R")
 args <- commandArgs(trailingOnly = TRUE)
 opt <- function(f, d) if (f %in% args) args[which(args == f) + 1L] else d
 out_csv  <- opt("--csv", NULL)
@@ -67,30 +69,35 @@ rows <- lapply(seq_len(nrow(s2)), function(i) {
   pv <- ours(ty[["dir"]], paste0("OSSL_", ty[["dom"]], "_PCAVAE"), r$prop, lg)
   fc <- fold_r2(ty[["dir"]], paste0("OSSL_", ty[["dom"]], "_Cubist"), r$prop, lg)
   fv <- fold_r2(ty[["dir"]], paste0("OSSL_", ty[["dom"]], "_PCAVAE"), r$prop, lg)
-  pw <- if (length(fc) >= 5 && length(fc) == length(fv) && any(fv != fc))
-    suppressWarnings(stats::wilcox.test(fv, fc, paired = TRUE, exact = TRUE)$p.value) else NA_real_
+  n  <- vapply(read_cv(ty[["dir"]], paste0("OSSL_", ty[["dom"]], "_PCAVAE"), r$prop)$pf,
+               fold_val, numeric(1), "n_test", FALSE)
+  nc <- vapply(read_cv(ty[["dir"]], paste0("OSSL_", ty[["dom"]], "_Cubist"), r$prop)$pf,
+               fold_val, numeric(1), "n_test", FALSE)
+  pw <- if (length(n) >= 5 && isTRUE(all.equal(n, nc))) corrected_t_test(fv, fc, n) else NA_real_
   data.frame(type = r$model, property = r$prop, scale = if (lg) "log1p" else "original",
              paper_R2 = r$R2, paper_RMSE = r$RMSE, cubist_R2 = cu[["R2"]],
              cubist_RMSE = cu[["RMSE"]], pcavae_R2 = pv[["R2"]], pcavae_RMSE = pv[["RMSE"]],
-             cubist_cor2 = cu[["cor2"]], pcavae_cor2 = pv[["cor2"]], p_wilcoxon = pw)
+             cubist_cor2 = cu[["cor2"]], pcavae_cor2 = pv[["cor2"]], p_corrected = pw)
 })
 tab <- do.call(rbind, rows)
+tab$p_bh <- stats::p.adjust(tab$p_corrected, "BH")
+tab$verdict <- verdict_of(tab$p_bh, tab$pcavae_R2 - tab$cubist_R2)
 if (!is.null(out_csv)) utils::write.csv(tab, out_csv, row.names = FALSE)
 
 f3 <- function(x) ifelse(is.finite(x), formatC(x, format = "f", digits = 3), "—")
-cat("| Type | Property | Scale | Paper R² | Our Cubist R² | PCA-VAE R² | PCA-VAE − Cubist | p (Wilcoxon) | Cubist cor² | PCA-VAE cor² |\n")
+cat("| Type | Property | Scale | Paper R² | Our Cubist R² | PCA-VAE R² | PCA-VAE − Cubist | p (BH) | Cubist cor² | PCA-VAE cor² |\n")
 cat("|---|---|---|---|---|---|---|---|---|---|\n")
 for (i in seq_len(nrow(tab))) with(tab[i, ], cat(sprintf("| %s | `%s` | %s | %.2f | %s | %s | %s | %s | %s | %s |\n",
   type, property, scale, paper_R2, f3(cubist_R2), f3(pcavae_R2), f3(pcavae_R2 - cubist_R2),
-  f3(p_wilcoxon), f3(cubist_cor2), f3(pcavae_cor2))))
+  f3(p_bh), f3(cubist_cor2), f3(pcavae_cor2))))
 done <- is.finite(tab$cubist_R2) & is.finite(tab$pcavae_R2)
-message(sprintf("\n%d of %d models done on both sides. Our Cubist vs paper: median |dR2| = %s. PCA-VAE beats our Cubist in %d of %d.",
-  sum(done), nrow(tab), f3(stats::median(abs(tab$cubist_R2 - tab$paper_R2)[is.finite(tab$cubist_R2)])),
+message(sprintf("\n%d of %d models done on both sides. Our Cubist vs paper: median |d cor2| = %s. PCA-VAE beats our Cubist in %d of %d.",
+  sum(done), nrow(tab), f3(stats::median(abs(tab$cubist_cor2 - tab$paper_R2), na.rm = TRUE)),
   sum(tab$pcavae_R2[done] > tab$cubist_R2[done] + 0.005), sum(done)))
-d <- tab$pcavae_R2 - tab$cubist_R2; sig <- done & is.finite(tab$p_wilcoxon) & tab$p_wilcoxon < 0.05
-message(sprintf("Paired Wilcoxon (p < 0.05): PCA-VAE better in %d, tie in %d, worse in %d of %d.",
+d <- tab$pcavae_R2 - tab$cubist_R2; sig <- done & is.finite(tab$p_bh) & tab$p_bh < 0.05
+message(sprintf("Corrected t-test, BH 5%%: PCA-VAE better in %d, no detectable difference in %d, worse in %d of %d.",
   sum(sig & d > 0), sum(done & !sig), sum(sig & d < 0), sum(done)))
 for (ty in unique(tab$type)) { k <- done & tab$type == ty
-  message(sprintf("  %-20s n=%2d  better=%2d tie=%2d worse=%d  mean R2 paper %.3f, Cubist %.3f, PCA-VAE %.3f",
+  message(sprintf("  %-20s n=%2d  better=%2d no_diff=%2d worse=%d  mean R2 paper %.3f, Cubist %.3f, PCA-VAE %.3f",
     ty, sum(k), sum(k & sig & d > 0), sum(k & !sig), sum(k & sig & d < 0),
     mean(tab$paper_R2[k]), mean(tab$cubist_R2[k]), mean(tab$pcavae_R2[k]))) }
