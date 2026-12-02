@@ -1,27 +1,31 @@
 source("tools/figures/theme.R")
 SENS <- c(VisNIR = "#7a52c7", MIR = "#2a9d8f")
+PROP <- c(oc = "Organic carbon", n.tot = "Total nitrogen", ph.h2o = "pH (water)", clay.tot = "Clay")
+LTY  <- c("Organic carbon" = "solid", "Total nitrogen" = "22", "pH (water)" = "42", "Clay" = "1343")
 cv <- fread(file.path(AGG, "coverage_by_level.csv"))
-cv[, dev := 100 * (coverage - level)][, id := paste(sensor, prop)]
-pa <- ggplot(cv, aes(100 * level, dev, group = id, colour = sensor)) +
+cv[, dev := 100 * (coverage - level)][, id := paste(sensor, prop)][, prop := factor(PROP[prop], levels = PROP)]
+pa <- ggplot(cv, aes(100 * level, dev, group = id, colour = sensor, linetype = prop)) +
   annotate("rect", xmin = -Inf, xmax = Inf, ymin = -2, ymax = 2, fill = "#f4f3ef") +
   geom_hline(yintercept = 0, colour = GREY, linewidth = 0.3) +
   geom_line(linewidth = 0.45, alpha = 0.85) +
   scale_colour_manual(values = SENS, name = NULL) +
+  scale_linetype_manual(values = LTY, name = NULL) +
   scale_y_continuous(limits = c(-5, 5), breaks = seq(-4, 4, 2), labels = function(x) sprintf("%+d", x)) +
   scale_x_continuous(breaks = seq(50, 100, 10)) +
   labs(x = "Nominal coverage (%)", y = "Empirical − nominal (points)", tag = "a",
-       title = "Coverage holds at every level") + theme_ms() + theme(legend.position = c(0.02, 0.02), legend.justification = c(0, 0))
-dc <- fread(file.path(AGG, "coverage_by_spread_decile.csv"))[, id := paste(sensor, prop)]
-pb1 <- ggplot(dc, aes(decile, 100 * coverage90, group = id, colour = sensor)) +
+       title = "Coverage holds at every level") + theme_ms() + theme(legend.position = c(0.02, 0.02), legend.justification = c(0, 0), legend.box = "horizontal",
+        legend.key.width = unit(7, "mm"), legend.spacing.y = unit(0, "mm"), legend.key.height = unit(3, "mm"))
+dc <- fread(file.path(AGG, "coverage_by_spread_decile.csv"))[, id := paste(sensor, prop)][, prop := factor(PROP[prop], levels = PROP)]
+pb1 <- ggplot(dc, aes(decile, 100 * coverage90, group = id, colour = sensor, linetype = prop)) +
   geom_hline(yintercept = 90, colour = GREY, linewidth = 0.3, linetype = "22") +
   geom_line(linewidth = 0.45, alpha = 0.85) + geom_point(size = 0.7) +
-  scale_colour_manual(values = SENS, guide = "none") + scale_x_continuous(breaks = 1:10) +
+  scale_colour_manual(values = SENS, guide = "none") + scale_linetype_manual(values = LTY, guide = "none") + scale_x_continuous(breaks = 1:10) +
   scale_y_continuous(limits = c(75, 100)) +
   labs(x = NULL, y = "90% interval\ncoverage (%)", tag = "b", title = "From agreeing to disputed predictions") + theme_ms()
-pb2 <- ggplot(dc, aes(decile, rel_width, group = id, colour = sensor)) +
+pb2 <- ggplot(dc, aes(decile, rel_width, group = id, colour = sensor, linetype = prop)) +
   geom_hline(yintercept = 1, colour = GREY, linewidth = 0.3, linetype = "22") +
   geom_line(linewidth = 0.45, alpha = 0.85) + geom_point(size = 0.7) +
-  scale_colour_manual(values = SENS, guide = "none") + scale_x_continuous(breaks = 1:10) +
+  scale_colour_manual(values = SENS, guide = "none") + scale_linetype_manual(values = LTY, guide = "none") + scale_x_continuous(breaks = 1:10) +
   labs(x = "Decile of ensemble spread (held-out evaluation half)", y = "Interval width\n(relative to mean)") + theme_ms()
 h <- fread(file.path(AGG, "domain_hist2d.csv"))
 sm <- fread(file.path(AGG, "domain_summary.csv"))
@@ -39,7 +43,7 @@ pc <- ggplot(h, aes(lq, lt)) +
                        labels = scales::percent_format(accuracy = 0.1)) +
   scale_x_continuous(limits = c(-2.8, 3.15), breaks = -2:3, labels = scales::math_format(10^.x)) +
   scale_y_continuous(limits = c(-2.8, 3.15), breaks = -2:3, labels = scales::math_format(10^.x)) +
-  labs(x = "Q-statistic / its 99th-percentile limit", y = "Hotelling T² / its limit", tag = "c",
+  labs(x = "Q-statistic / its 99th-percentile limit", y = "Hotelling T² / its 99th-percentile limit", tag = "c",
        title = "The handheld scans fall outside the library: 1350–2500 nm model, organic carbon") +
   theme_ms() + theme(legend.position = "right", legend.key.height = unit(8, "mm"), legend.key.width = unit(2.5, "mm"),
                      panel.grid.major = element_blank())
