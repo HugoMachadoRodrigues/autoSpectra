@@ -1,5 +1,16 @@
 # autoSpectra (development version)
 
+## PCA-VAE prediction intervals
+
+* PCA-VAE and sensor models now take their conformal quantiles with the same
+  finite-sample correction as Cubist: the ceiling((n + 1) q) / n empirical
+  quantile of the calibration scores, which guarantees coverage of at least q
+  when q <= n / (n + 1). Above that the quantile is capped at the largest
+  calibration score, and coverage is about n / (n + 1). Before, they took the
+  plain empirical quantile, which can fall slightly short of q on small
+  calibration sets. Only newly trained models change; the
+  published models v0.5.1 keep the intervals they were trained with.
+
 ## Applicability domain: Hotelling T2
 
 * `predict_applicability()` now adds Hotelling T2 on the PC scores to the

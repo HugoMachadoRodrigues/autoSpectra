@@ -120,3 +120,20 @@ test_that("predict_with_pi interval width scales with alpha_q", {
   # 95% intervals must be at least as wide as 68% intervals on average
   expect_true(mean(width95) >= mean(width68))
 })
+
+test_that(".conformal_quantile applies the finite-sample correction", {
+  set.seed(1)
+  a  <- abs(rnorm(37))
+  lv <- seq(0.50, 0.99, by = 0.01)
+  q  <- autoSpectra:::.conformal_quantile(a, lv)
+  expect_length(q, length(lv))
+  expect_false(is.unsorted(q))
+  expect_true(all(q >= stats::quantile(a, lv, type = 1, names = FALSE)))
+  # the corrected quantile covers at least q of the calibration scores
+  expect_true(all(vapply(seq_along(lv), function(i) mean(a <= q[i]),
+                         numeric(1)) >= lv))
+  expect_equal(autoSpectra:::.conformal_quantile(a, 0.99), max(a))
+  # the correction picks a higher order statistic than the plain quantile
+  expect_equal(autoSpectra:::.conformal_quantile(1:10, 0.90), 10)
+  expect_equal(stats::quantile(1:10, 0.90, type = 1, names = FALSE), 9)
+})

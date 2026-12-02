@@ -138,7 +138,7 @@ train_pca_vae <- function(X, y, family_id, prop,
   if (!is.finite(s0) || s0 <= 0) s0 <- 1e-6
   delta <- sd_te + s0
   score <- abs(y_te - yhat_te) / delta
-  alpha_grid <- as.numeric(stats::quantile(score[cal_ix], .PCAVAE_LEVELS, names = FALSE))
+  alpha_grid <- .conformal_quantile(score[cal_ix], .PCAVAE_LEVELS)
   conf <- list(levels = .PCAVAE_LEVELS, alpha_grid = alpha_grid, s0 = s0,
                confidence = 0.68, alpha_q = alpha_grid[which.min(abs(.PCAVAE_LEVELS - 0.68))])
   coverage <- vapply(c(0.68, 0.90, 0.95), function(lv)

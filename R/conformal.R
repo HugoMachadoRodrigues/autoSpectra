@@ -143,7 +143,9 @@ train_normalized_conformal <- function(pca, response_model,
 }
 
 # Split-conformal quantile with the finite-sample correction: the
-# ceiling((n + 1) q) / n empirical quantile guarantees coverage >= q.
+# ceiling((n + 1) q) / n empirical quantile guarantees coverage >= q for
+# q <= n / (n + 1). Above that it is capped at the largest score, which
+# gives coverage of about n / (n + 1).
 .conformal_quantile <- function(alpha, q) {
   n   <- length(alpha)
   adj <- pmin(ceiling((n + 1) * q) / n, 1)
