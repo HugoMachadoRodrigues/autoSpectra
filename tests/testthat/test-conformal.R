@@ -133,4 +133,7 @@ test_that(".conformal_quantile applies the finite-sample correction", {
   expect_true(all(vapply(seq_along(lv), function(i) mean(a <= q[i]),
                          numeric(1)) >= lv))
   expect_equal(autoSpectra:::.conformal_quantile(a, 0.99), max(a))
+  # the correction picks a higher order statistic than the plain quantile
+  expect_equal(autoSpectra:::.conformal_quantile(1:10, 0.90), 10)
+  expect_equal(stats::quantile(1:10, 0.90, type = 1, names = FALSE), 9)
 })
