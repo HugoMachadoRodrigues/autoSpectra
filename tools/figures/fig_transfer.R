@@ -26,7 +26,7 @@ pa <- ggplot(d, aes(cv, lodo_c)) +
 w <- dcast(d, sensor + prop + folds ~ model, value.var = c("cv", "lodo"))
 w[, dcv := `cv_PCA-VAE` - cv_Cubist][, dlo := `lodo_PCA-VAE` - lodo_Cubist]
 lim <- 0.6; xr <- c(min(-0.01, min(w$dcv) - 0.005), max(0.16, max(w$dcv) + 0.01))
-w[, dlo_c := pmax(pmin(dlo, lim), -lim)][, clip := abs(dlo) > lim]
+w[, dlo_c := pmax(pmin(dlo, lim), -lim)][, clip := fifelse(dlo > lim, "up", fifelse(dlo < -lim, "down", "no"))]
 q <- w[, .(n = .N), by = .(up = dlo > 0, right = dcv > 0)]
 qn <- function(u, r) { v <- q[up == u & right == r, n]; if (length(v)) v else 0L }
 pb <- ggplot(w, aes(dcv, dlo_c)) +
@@ -34,7 +34,7 @@ pb <- ggplot(w, aes(dcv, dlo_c)) +
   annotate("rect", xmin = 0, xmax = Inf, ymin = 0, ymax = Inf, fill = "#eef3fb") +
   geom_hline(yintercept = 0, colour = GREY, linewidth = 0.3) + geom_vline(xintercept = 0, colour = GREY, linewidth = 0.3) +
   geom_point(aes(colour = sensor, shape = clip), size = 1.6, alpha = 0.9) +
-  scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 6), guide = "none") +
+  scale_shape_manual(values = c(no = 16, up = 2, down = 6), guide = "none") +
   ggrepel::geom_text_repel(data = w[abs(dlo) > 0.25 | dcv > 0.1], aes(label = prop), size = 2, colour = QUIET,
                            segment.colour = "#cfcdc5", segment.size = 0.2, min.segment.length = 0, seed = 1, max.overlaps = 30) +
   annotate("text", x = xr[2] - 0.005, y = 0.57, label = sprintf("PCA-VAE ahead in both\n%d properties", qn(TRUE, TRUE)), hjust = 1, vjust = 1, size = 2.3, colour = BLUE, fontface = "bold", lineheight = 0.9) +
