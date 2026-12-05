@@ -36,8 +36,11 @@ for (fid in if (nzchar(Sys.getenv("SKIP_COV"))) character(0) else c("OSSL_VisNIR
     a90 <- .conformal_alpha(cf, 0.90)
     dq  <- cut(sdv[ev], quantile(sdv[ev], seq(0, 1, 0.1)), include.lowest = TRUE, labels = FALSE)
     hw  <- a90 * (sdv[ev] + s0)
+    bnd <- .load_target_bounds(fid, prop, MD)
+    w_orig <- invert_target_transform(yhat[ev] + hw, prop, bnd) - invert_target_transform(yhat[ev] - hw, prop, bnd)
     dec_rows[[length(dec_rows) + 1]] <- data.table(sensor, prop, decile = 1:10,
-      coverage90 = tapply(score[ev] <= a90, dq, mean), rel_width = tapply(hw, dq, mean) / mean(hw), n = as.integer(table(dq)))
+      coverage90 = tapply(score[ev] <= a90, dq, mean), rel_width = tapply(hw, dq, mean) / mean(hw),
+      width_orig = tapply(w_orig, dq, median), n = as.integer(table(dq)))
     message(fid, "/", prop, " done")
   }
   rm(jd, pp); invisible(gc(verbose = FALSE))
