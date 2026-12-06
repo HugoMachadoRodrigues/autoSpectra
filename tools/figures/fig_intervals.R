@@ -1,7 +1,8 @@
 # Conformal prediction intervals on the held-out evaluation half (released
 # PCA-VAE, full range). Columns: properties. Rows: (a) coverage at every
 # nominal level, (b) 90% coverage by decile of ensemble spread, (c) median 90%
-# interval width by the same deciles, in original units.
+# interval width by the same deciles, in original units; (d) coverage of
+# Cubist and PCA-VAE at the three levels predict_soil() offers.
 source("tools/figures/theme.R")
 SEN <- SENS[c("VisNIR", "MIR")]
 UNIT <- c(oc = "Organic carbon (%)", n.tot = "Total nitrogen (%)", ph.h2o = "pH (water)", clay.tot = "Clay (%)")
@@ -45,5 +46,29 @@ pc <- ggplot(dc, aes(decile, width_orig, colour = sensor)) +
        title = "The interval widens where the ensemble disagrees",
        subtitle = "Numbers: width in the top decile divided by width in the bottom decile.") +
   theme_ms() + row_theme
-p <- pa / pb / pc
-save_fig(p, "Fig_intervals", 190, 185)
+# (d) Cubist and PCA-VAE side by side (formerly Table 4): coverage of the
+# intervals as predict_soil() delivers them (back-transformed and bounded),
+# at the three levels it offers, on the same evaluation half.
+fc <- fread(file.path(AGG, "coverage_delivered.csv"))[family %in% c("Cubist", "PCAVAE")]
+fc[, dev := 100 * (cov_delivered - level)][, punit := factor(UNIT[prop], levels = UNIT)]
+fc[, fam := factor(fifelse(family == "PCAVAE", "PCA-VAE", "Cubist"), levels = c("Cubist", "PCA-VAE"))]
+fc[, sens := factor(fifelse(sensor == "mir", "MIR", "VisNIR"), levels = names(SEN))]
+fc[, x := match(level, c(0.68, 0.90, 0.95)) + fifelse(fam == "Cubist", -0.17, 0.17) + fifelse(sens == "VisNIR", -0.06, 0.06)]
+md <- fc[, max(abs(dev))]
+pd <- ggplot(fc, aes(x, dev, colour = fam, shape = sens)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = -2, ymax = 2, fill = PAPER) +
+  geom_hline(yintercept = 0, colour = GREY, linewidth = 0.3) +
+  geom_segment(aes(xend = x, y = 0, yend = dev), linewidth = 0.35, alpha = 0.6, show.legend = FALSE) +
+  geom_point(size = 1.5) +
+  facet_wrap(~punit, nrow = 1) +
+  scale_colour_manual(values = MODEL[c("Cubist", "PCA-VAE")], name = NULL) +
+  scale_shape_manual(values = c(VisNIR = 16, MIR = 17), name = NULL) +
+  scale_x_continuous(breaks = 1:3, labels = c("68%", "90%", "95%"), expand = expansion(add = 0.45)) +
+  scale_y_continuous(limits = c(-2.5, 2.5), breaks = seq(-2, 2, 1), labels = function(x) sprintf("%+d", x)) +
+  guides(colour = guide_legend(order = 1), shape = guide_legend(order = 2)) +
+  labs(x = "Nominal coverage", y = "Observed minus\nnominal (points)", tag = "d",
+       title = "Cubist intervals are as well calibrated as the PCA-VAE's",
+       subtitle = sprintf("Both families as predict_soil() delivers them (back-transformed and bounded), same held-out soils. Largest miss %.1f points.", md)) +
+  theme_ms() + row_theme + theme(legend.position = "top", panel.grid.major.x = element_blank())
+p <- pa / pb / pc / pd
+save_fig(p, "Fig_intervals", 190, 240)

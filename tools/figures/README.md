@@ -11,7 +11,7 @@ see its header for the model directories it needs.
 | 3. Replication of the published Cubist models | `fig_replication.R` | `../s2_comparison.R` |
 | 4. PCA-VAE against Cubist; ablation | `fig_vae.R` | `../s2_comparison.R`; `../ablation.R` and `../ablation_table.R` |
 | 5. Instrument windows; fold-level R² of two skewed properties | `fig_windows.R` | `../window_cv_table.R`; `../paper_metrics/fold_metrics.csv` |
-| 6. Conformal intervals | `fig_intervals.R` | `data_uncertainty.R` |
+| 6. Conformal intervals | `fig_intervals.R` | `data_uncertainty.R`, `../coverage_delivered.R` |
 | 7. Leave-one-dataset-out R² of every model and property | `fig_lodo_heatmap.R` | `../lodo_table.R` |
 | 8. Random CV against leave-one-dataset-out | `fig_transfer.R` | `../s2_comparison.R`, `../lodo_table.R` |
 | 9. NeoSpectra handheld | `fig_neospectra.R` | `data_spectra.R`, `data_uncertainty.R`, `data_neospectra.R` |
