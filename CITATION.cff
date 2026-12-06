@@ -2,23 +2,27 @@ cff-version: 1.2.0
 message: "If you use autoSpectra, please cite it using the metadata below."
 type: software
 title: "autoSpectra: Soil Spectral Modeling, Visualization and Prediction"
-version: "0.5.0"
-date-released: "2026-11-23"
+version: "0.5.1"
+date-released: "2026-12-05"
 license: MIT
 repository-code: "https://github.com/HugoMachadoRodrigues/autoSpectra"
 doi: "10.5281/zenodo.19004686"
 abstract: >
   An R package and Shiny application for predicting soil physical and chemical
-  properties from diffuse reflectance spectra. Supports VisNIR (350–2500 nm)
-  and MIR (600–4000 cm⁻¹) spectral domains. Provides four model families
-  trained on the Open Soil Spectral Library (OSSL) v1.2: a masked soilVAE made
-  sensor-agnostic through spectral-dropout augmentation and per-mask SNV, and a
-  Cubist + PCA(120) baseline replicating the methodology of Safanelli et al.
-  (2025). Both families share SNV preprocessing, log1p target transforms,
-  10-fold cross-validation with refitting, applicability-domain checks and
-  conformal prediction intervals, and cover 34 OSSL Level-1 harmonized soil
-  properties. OSSL data are downloaded at run time from the official OSSL
-  bucket into a user-local cache and are never redistributed by this package.
+  properties from diffuse reflectance spectra in the VisNIR (350–2500 nm) and
+  MIR (600–4000 cm⁻¹) ranges. Models are trained on the Open Soil Spectral
+  Library (OSSL) v1.2: a Cubist + PCA(120) baseline replicating Safanelli et
+  al. (2025, doi:10.1371/journal.pone.0296545), a PCA-VAE family that replaces
+  Cubist with an ensemble of five supervised variational autoencoders on the
+  same principal components, and instrument-window models (VisNIR 800, 1000
+  and 1350–2500 nm; MIR 700–3800 cm⁻¹) to which each spectrum is routed by the
+  range it covers. Predictions come with normalised conformal intervals and an
+  applicability-domain check that combines the Q-statistic and Hotelling T².
+  Trained models (Zenodo doi:10.5281/zenodo.24513780) are downloaded on
+  request. OSSL data are not redistributed: they are downloaded at run time
+  from the official OSSL storage into a user-local cache, and published model
+  archives are audited to contain only model parameters and aggregate
+  statistics.
 keywords:
   - soil spectroscopy
   - near-infrared spectroscopy
