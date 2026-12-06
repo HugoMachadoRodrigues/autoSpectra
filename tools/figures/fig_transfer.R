@@ -21,8 +21,9 @@ pa <- ggplot(d, aes(cv, lodo_c)) +
   scale_x_continuous(limits = c(min(0.3, floor(10 * min(d$cv)) / 10), 1), breaks = seq(0, 1, 0.2)) + scale_y_continuous(limits = c(floor_y, 1), breaks = seq(-1, 1, 0.5)) +
   annotate("text", x = min(0.3, floor(10 * min(d$cv)) / 10) + 0.01, y = 0.97, label = "1:1", hjust = 0, size = 2.3, colour = QUIET) +
   labs(x = "R², random 10-fold CV", y = "R², leave-one-dataset-out", tag = "a",
-       title = "Every property loses accuracy on an unseen dataset (triangles: R² below −1)") +
-  coord_cartesian(clip = "off") + theme_ms()
+       title = "Every property loses accuracy on a dataset the model has not seen",
+       subtitle = "Leave-one-dataset-out: train on all contributing datasets but one, predict the one left out. Each line joins the two models\nfor one property. Shaded: worse than predicting the mean. Triangles: R² below −1, drawn at −1.") +
+  coord_cartesian(clip = "off") + theme_ms() + theme(legend.position = c(0.01, 0.03), legend.justification = c(0, 0), legend.background = element_rect(fill = PAPER, colour = NA), legend.direction = "horizontal")
 w <- dcast(d, sensor + prop + folds ~ model, value.var = c("cv", "lodo"))
 w[, dcv := `cv_PCA-VAE` - cv_Cubist][, dlo := `lodo_PCA-VAE` - lodo_Cubist]
 lim <- 0.6; xr <- c(min(-0.01, min(w$dcv) - 0.005), max(0.16, max(w$dcv) + 0.01))
@@ -43,7 +44,9 @@ pb <- ggplot(w, aes(dcv, dlo_c)) +
   scale_x_continuous(limits = xr, breaks = seq(-0.05, 0.3, 0.05), labels = function(x) sprintf("%+.2f", x)) +
   scale_y_continuous(limits = c(-lim, lim), breaks = seq(-0.6, 0.6, 0.3), labels = function(x) sprintf("%+.1f", x)) +
   labs(x = "ΔR², random 10-fold CV", y = "ΔR², leave-one-dataset-out", tag = "b",
-       title = "ΔR² = PCA-VAE minus Cubist: the gain often does not survive a change of dataset (triangles: beyond ±0.6)") + theme_ms()
+       title = "The PCA-VAE's advantage under random CV often disappears on an unseen dataset",
+       subtitle = "Each dot is one property: ΔR² = PCA-VAE minus Cubist, under random CV (x) and leave-one-dataset-out (y).\nTriangles: beyond ±0.6, drawn at the edge.") +
+  theme_ms() + theme(legend.position = c(0.01, 0.99), legend.justification = c(0, 1), legend.direction = "horizontal")
 p <- pa / pb + plot_layout(heights = c(1, 1.1))
 save_fig(p, "Fig_transfer", 190, 175)
 cat(sprintf("quadrants: both %d, cv-only %d, lodo-only %d, neither %d; total %d\n", qn(TRUE,TRUE), qn(FALSE,TRUE), qn(TRUE,FALSE), qn(FALSE,FALSE), nrow(w)))
