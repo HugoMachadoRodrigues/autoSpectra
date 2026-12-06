@@ -22,6 +22,7 @@ test -f "$ABLATION_DIR/ablation_summary.csv" || { echo "Missing $ABLATION_DIR/ab
 Rscript tools/figures/data_spectra.R
 Rscript tools/figures/data_uncertainty.R
 Rscript tools/figures/data_neospectra.R
+OUT="$AGG" Rscript tools/coverage_delivered.R > /dev/null
 Rscript tools/s2_comparison.R --ossl-dir "$MODELS_CV10" --kssl-dir "$MODELS_KSSL_CV10" --csv "$AGG/cv10_cubist_pcavae.csv" > /dev/null
 Rscript tools/window_cv_table.R --dir "$MODELS_PAPER" --full-dir "$MODELS_CV10" --csv "$AGG/window_cv10.csv" > /dev/null
 Rscript tools/lodo_table.R --dir "$MODELS_PAPER" --csv "$AGG/lodo_metrics.csv" > /dev/null
