@@ -15,6 +15,17 @@ LIBS  <- c(`VisNIR, OSSL` = "#7a52c7", `VisNIR, KSSL` = "#b9a3e3", `MIR, OSSL` =
 LIB_OF <- c(visnir_ossl = "VisNIR, OSSL", visnir_kssl = "VisNIR, KSSL", mir_ossl = "MIR, OSSL",
             mir_kssl = "MIR, KSSL", nir.neospectra_ossl = "NeoSpectra, OSSL", neospectra_ossl = "NeoSpectra, OSSL")
 PROP_LAB <- c(oc = "Organic carbon", n.tot = "Total nitrogen", ph.h2o = "pH (water)", clay.tot = "Clay")
+# Short readable names for every OSSL property code, so figures need no lookup table
+PROP_NAME <- c(acidity = "Exch. acidity", aggstb = "Aggregate stability", al.dith = "Al, dithionite", al.ext = "Exch. Al",
+  al.ext.m3 = "Al, Mehlich-3", al.ox = "Al, oxalate", awc.33.1500kPa = "Available water", b.ext = "B, extractable",
+  bd = "Bulk density", c.tot = "Total carbon", ca.ext = "Exch. Ca", ca.ext.m3 = "Ca, Mehlich-3", caco3 = "Carbonates",
+  cec = "CEC", cf = "Coarse fragments", clay.tot = "Clay", cu.ext = "Cu, extractable", ec = "Electrical cond.",
+  fe.dith = "Fe, dithionite", fe.ext = "Fe, extractable", fe.ox = "Fe, oxalate", k.ext = "Exch. K", k.ext.m3 = "K, Mehlich-3",
+  mg.ext = "Exch. Mg", mg.ext.m3 = "Mg, Mehlich-3", mn.ext = "Mn, extractable", mn.ext.m3 = "Mn, Mehlich-3",
+  n.tot = "Total nitrogen", na.ext = "Exch. Na", na.ext.m3 = "Na, Mehlich-3", oc = "Organic carbon", p.ext = "P, extractable",
+  p.ext.bray = "P, Bray", p.ext.m3 = "P, Mehlich-3", ph.cacl2 = "pH (CaCl₂)", ph.h2o = "pH (water)", s.tot = "Total sulfur",
+  sand.tot = "Sand", silt.tot = "Silt", wr.1500kPa = "Water at 1500 kPa", wr.33kPa = "Water at 33 kPa", zn.ext = "Zn, extractable")
+pname <- function(x) { y <- unname(PROP_NAME[x]); ifelse(is.na(y), x, y) }
 theme_ms <- function(base = 8) theme_minimal(base_size = base, base_family = "Helvetica") +
   theme(panel.grid.minor = element_blank(), panel.grid.major = element_line(colour = "#ecebe6", linewidth = 0.3),
         axis.text = element_text(colour = QUIET), axis.title = element_text(colour = INK),

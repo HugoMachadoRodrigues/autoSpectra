@@ -2,10 +2,7 @@
 # model, random 10-fold CV; verdicts of tools/window_cv_table.R (corrected
 # resampled t-test, Benjamini-Hochberg).
 source("tools/figures/theme.R")
-w <- fread(file.path(AGG, "window_cv10.csv"))  # tools/window_cv_table.R
-FAM <- c(`800–2500 nm` = "OSSL_VisNIR_PCAVAE_800", `1000–2500 nm` = "OSSL_VisNIR_PCAVAE_1000",
-         `1350–2500 nm` = "OSSL_VisNIR_PCAVAE_1350", `700–3800 cm⁻¹` = "OSSL_MIR_PCAVAE_700_3800")
-w[, `:=`(window = FAM[window], verdict = fifelse(verdict %in% c("better", "worse"), verdict, "tie"))]
+w <- fread(file.path(AGG, "window_cv10_bh.csv"))
 WIN <- c(OSSL_VisNIR_PCAVAE_800 = "VisNIR 800–2500 nm\nbenchtop FT-NIR range", OSSL_VisNIR_PCAVAE_1000 = "VisNIR 1000–2500 nm",
          OSSL_VisNIR_PCAVAE_1350 = "VisNIR 1350–2500 nm\nhandheld range", OSSL_MIR_PCAVAE_700_3800 = "MIR 700–3800 cm⁻¹")
 w[, win := factor(WIN[window], levels = rev(WIN))][, yi := as.integer(win)]
@@ -14,7 +11,7 @@ w[, verdict := factor(verdict, levels = c("better", "tie", "worse"),
 cnt <- w[, .(n = .N, wo = sum(verdict == "Window worse"), be = sum(verdict == "Window better"), med = median(diff)), by = .(win, yi)]
 cnt[, txt := sprintf("%s\n%d worse, %d better, of %d", win, wo, be, n)]
 set.seed(4); w[, yj := yi + runif(.N, -0.18, 0.18)]
-lab <- w[diff < -0.04][, txt := prop]
+lab <- w[diff < -0.05][, txt := pname(prop)]
 pa <- ggplot(w, aes(diff, yi)) +
   geom_vline(xintercept = 0, colour = GREY, linewidth = 0.4) +
   geom_segment(data = cnt, aes(x = med, xend = med, y = yi - 0.3, yend = yi + 0.3), colour = INK, linewidth = 0.5) +
@@ -27,7 +24,7 @@ pa <- ggplot(w, aes(diff, yi)) +
   guides(colour = guide_legend(nrow = 1, override.aes = list(size = 2, alpha = 1))) +
   labs(x = expression(R^2~"(window)" - R^2~"(full range)"), y = NULL,
        title = "Cutting the VisNIR range costs accuracy; cutting the MIR range does not",
-       subtitle = "PCA-VAE, random 10-fold CV. Each dot is one property; vertical bar = median. Paired test across folds, Benjamini–Hochberg.") +
+       subtitle = "PCA-VAE trained on the window minus the same model trained on the full range, same 10 folds. Each dot is one property;\nvertical bar = median. Colour: paired test across folds (corrected resampled t-test, Benjamini–Hochberg, 5%).") +
   theme_ms() + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK, size = 7.5, lineheight = 1),
                      legend.position = "bottom", legend.justification = "left")
 save_fig(pa, "Fig_windows", 190, 95)

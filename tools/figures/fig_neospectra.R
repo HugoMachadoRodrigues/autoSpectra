@@ -49,7 +49,7 @@ pb <- ggplot(h, aes(lq, lt)) +
   coord_equal() +
   labs(x = "Q-statistic ÷ 99th-percentile limit", y = "Hotelling T² ÷ 99th-percentile limit", tag = "b",
        title = "The library model's domain check flags the handheld scans",
-       subtitle = "Benchtop 1350–2500 nm model, organic carbon. Dashed lines: limits;\nshaded corner: inside both.") +
+       subtitle = "Benchtop 1350–2500 nm model, organic carbon. Dotted lines: limits;\nshaded corner: inside both.") +
   theme_ms() + theme(legend.position = "right", legend.key.height = unit(7, "mm"), legend.key.width = unit(2.5, "mm"),
                      panel.grid.major = element_blank(), panel.spacing = unit(3, "mm"))
 
