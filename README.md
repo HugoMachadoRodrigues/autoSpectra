@@ -1,7 +1,7 @@
 # autoSpectra <img src="man/figures/logo.png" align="right" height="138"/>
 
 <!-- badges: start -->
-[![Version](https://img.shields.io/badge/version-0.5.0-blue.svg)](https://github.com/HugoMachadoRodrigues/autoSpectra/releases)
+[![Version](https://img.shields.io/badge/version-0.5.1-blue.svg)](https://github.com/HugoMachadoRodrigues/autoSpectra/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19004686.svg)](https://doi.org/10.5281/zenodo.19004686)
 [![R](https://img.shields.io/badge/R-%3E%3D4.1-276DC3.svg?logo=R)](https://www.r-project.org/)
@@ -681,7 +681,12 @@ Column headers must be the wavelength (nm) or wavenumber (cm⁻¹) positions. Th
 
 ## Versioning
 
-### Development version
+### v0.5.1 — 2026-12-05
+
+**One release for the package, the models and the Hotelling T2 check**
+
+- **PCA-VAE intervals** use the same finite-sample conformal quantile as Cubist for newly trained models; the published models keep the intervals they were trained with
+- **Leave-one-dataset-out**: the held-out dataset is excluded entirely from the library PCA
 
 - **Hotelling T2** joins the Q-statistic in `predict_applicability()` for the Cubist and PCA-VAE families: a spectrum is in domain when it passes both (empirical 99th-percentile limits)
 - **Published models v0.5.1** (Zenodo [10.5281/zenodo.24513780](https://doi.org/10.5281/zenodo.24513780)): the v0.5.0 models with the T2 limit added to each metrics file; nothing else changed. Earlier model versions were removed from GitHub and remain archived on Zenodo
@@ -811,7 +816,7 @@ If you use autoSpectra with OSSL data or the pre-trained models, please cite bot
   title   = {autoSpectra: Soil Spectral Modelling, Visualization and Prediction},
   author  = {Rodrigues, Hugo},
   year    = {2026},
-  version = {0.5.0},
+  version = {0.5.1},
   doi     = {10.5281/zenodo.19004686},
   url     = {https://github.com/HugoMachadoRodrigues/autoSpectra},
   license = {MIT},

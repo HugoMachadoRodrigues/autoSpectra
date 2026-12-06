@@ -1,4 +1,4 @@
-# autoSpectra (development version)
+# autoSpectra 0.5.1
 
 ## PCA-VAE prediction intervals
 
