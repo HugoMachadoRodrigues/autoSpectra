@@ -115,6 +115,7 @@ cv_train_property <- function(X, y, family_id, prop, folds, fam,
   algo  <- fam$algorithm %||% "vae"
   k     <- length(folds)
   per_fold <- vector("list", k)
+  n_skipped <- 0L
   if (is.null(groups)) groups <- seq_along(y)
   if (!is.null(X_lib) && (is.null(lib_groups) || length(lib_groups) != nrow(X_lib)))
     stop("X_lib needs lib_groups, one per row")
@@ -124,8 +125,11 @@ cv_train_property <- function(X, y, family_id, prop, folds, fam,
   for (i in seq_len(k)) {
     te <- folds[[i]]
     tr <- setdiff(seq_along(y), te)
+    if (length(te) == 0L) next   # LODO with fewer datasets than folds
     if (length(tr) < 50L || length(te) < 5L) {
-      per_fold[[i]] <- NULL
+      n_skipped <- n_skipped + 1L
+      message(sprintf("    fold %d/%d skipped: %d labelled training and %d test samples (minimum 50 and 5)",
+                      i, k, length(tr), length(te)))
       next
     }
     X_pca <- if (!is.null(X_lib) && algo %in% c("cubist_pca", "pca_vae"))
@@ -158,7 +162,11 @@ cv_train_property <- function(X, y, family_id, prop, folds, fam,
     rm(X_pca)
     # Every worker returns its test predictions in original units in $.oof;
     # they go into the pooled metrics and are dropped from what is saved.
-    mets$n_pca <- n_pca
+    # Labelled rows of the property available to the regression (the neural
+    # networks hold out a grouped tenth of them for early stopping), next to
+    # the number of spectra the PCA was fitted on, labelled or not.
+    mets$n_train <- length(tr)
+    mets$n_pca   <- n_pca
     if (!is.null(mets$.oof)) {
       mets$n_clipped <- mets$.oof$n_clipped
       oof_obs[te]    <- mets$.oof$obs
@@ -183,6 +191,7 @@ cv_train_property <- function(X, y, family_id, prop, folds, fam,
     pooled$log_scale <- .pooled_oof_metrics(oof_obs_m, oof_pred_m)
   rm(oof_obs, oof_pred, oof_obs_m, oof_pred_m)
   list(per_fold = fold_mets, mean_sd = agg, pooled = pooled,
+       n_folds = sum(lengths(folds) > 0L), n_folds_analysed = sum(ok), n_folds_skipped = n_skipped,
        pca_fit = if (is.null(X_lib)) "training rows"
                  else if (!is.null(lib_datasets) && !is.null(datasets)) "library minus test datasets"
                  else "library minus test fold",
