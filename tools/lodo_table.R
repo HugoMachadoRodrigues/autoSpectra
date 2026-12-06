@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Leave-one-dataset-out table of the manuscript (Table 6) and the summary
+# Leave-one-dataset-out table of the manuscript (Fig. 7) and the summary
 # figures quoted in its text.
 #
 # Reads <dir>/<family>/lodo/<prop>.json, written by
