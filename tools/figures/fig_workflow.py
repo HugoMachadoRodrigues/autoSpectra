@@ -107,7 +107,7 @@ b.append(R(X + 12, y + 28, 176, 14, fill=LIGHT, stroke='none', rx=2)); b.append(
 b.append(T(X + 100, y + 38.5, 'train 80%', 9, QUIET, anchor='middle')); b.append(T(X + 12 + 176 + 22, y + 38.5, 'test', 9, 'white', 700, anchor='middle'))
 # leave one dataset out
 y = 260
-b.append(vcard(y, 92, 'Leave one dataset out', ['Train on all contributing datasets', 'but one; predict the one left out'], 'Fig. 7'))
+b.append(vcard(y, 92, 'Leave one dataset out', ['Train on all contributing datasets', 'but one; predict the one left out'], 'Figs 7–8'))
 xs = X + 12
 for k, (wd, lab) in enumerate([(92, 'KSSL'), (48, 'LUCAS'), (30, 'ICRAF'), (16, ''), (12, ''), (10, ''), (8, '')]):
     b.append(R(xs, y + 28, wd, 14, fill=BLUE if k == 2 else LIGHT, stroke='white', sw=1.2, rx=2))
@@ -115,7 +115,7 @@ for k, (wd, lab) in enumerate([(92, 'KSSL'), (48, 'LUCAS'), (30, 'ICRAF'), (16, 
     xs += wd
 # new instrument
 y = 360
-b.append(vcard(y, 102, 'A new instrument', ['Handheld scans: library model against', 'one trained on them; domain check'], 'Fig. 8'))
+b.append(vcard(y, 102, 'A new instrument', ['Handheld scans: library model against', 'one trained on them; domain check'], 'Fig. 9'))
 b.append(R(X + 14, y + 27, 22, 34, fill=NEO, stroke='none', rx=5, op=0.9)); b.append(R(X + 19, y + 31, 12, 10, fill='white', stroke='none', rx=2))
 b.append(P(f'M{X + 42} {y + 44}H{X + 70}', arrow=True))
 b.append(R(X + 74, y + 34, 70, 20, fill=PAPER, stroke=EDGE, rx=4)); b.append(T(X + 109, y + 47.5, 'library model', 9, QUIET, anchor='middle'))
