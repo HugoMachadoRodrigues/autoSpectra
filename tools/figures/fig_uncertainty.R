@@ -22,11 +22,15 @@ pb1 <- ggplot(dc, aes(decile, 100 * coverage90, group = id, colour = sensor, lin
   scale_colour_manual(values = SENS, guide = "none") + scale_linetype_manual(values = LTY, guide = "none") + scale_x_continuous(breaks = 1:10) +
   scale_y_continuous(limits = c(75, 100)) +
   labs(x = NULL, y = "90% interval\ncoverage (%)", tag = "b", title = "From agreeing to disputed predictions") + theme_ms()
-pb2 <- ggplot(dc, aes(decile, rel_width, group = id, colour = sensor, linetype = prop)) +
-  geom_hline(yintercept = 1, colour = GREY, linewidth = 0.3, linetype = "22") +
-  geom_line(linewidth = 0.45, alpha = 0.85) + geom_point(size = 0.7) +
-  scale_colour_manual(values = SENS, guide = "none") + scale_linetype_manual(values = LTY, guide = "none") + scale_x_continuous(breaks = 1:10) +
-  labs(x = "Decile of ensemble spread (held-out evaluation half)", y = "Interval width\n(relative to mean)") + theme_ms()
+UNIT <- c("Organic carbon" = "Organic carbon (%)", "Total nitrogen" = "Total nitrogen (%)", "pH (water)" = "pH (water)", "Clay" = "Clay (%)")
+dc[, punit := factor(UNIT[as.character(prop)], levels = UNIT)]
+pb2 <- ggplot(dc, aes(decile, width_orig, group = id, colour = sensor)) +
+  geom_line(linewidth = 0.45, alpha = 0.85) + geom_point(size = 0.6) +
+  facet_wrap(~punit, nrow = 2, scales = "free_y") +
+  scale_colour_manual(values = SENS, guide = "none") + scale_x_continuous(breaks = c(1, 5, 10)) +
+  scale_y_continuous(limits = c(0, NA)) +
+  labs(x = "Decile of ensemble spread (held-out evaluation half)", y = "Median 90% interval width\n(original units)") +
+  theme_ms() + theme(strip.text = element_text(size = 6.5), panel.spacing = unit(2, "mm"))
 h <- fread(file.path(AGG, "domain_hist2d.csv"))
 sm <- fread(file.path(AGG, "domain_summary.csv"))
 h[, frac := N / sum(N), by = src]
@@ -47,5 +51,5 @@ pc <- ggplot(h, aes(lq, lt)) +
        title = "The handheld scans fall outside the library: 1350–2500 nm model, organic carbon") +
   theme_ms() + theme(legend.position = "right", legend.key.height = unit(8, "mm"), legend.key.width = unit(2.5, "mm"),
                      panel.grid.major = element_blank())
-p <- (pa | (pb1 / pb2)) / pc + plot_layout(heights = c(1, 1.05))
-save_fig(p, "Fig_uncertainty", 190, 175)
+p <- (pa | (pb1 / pb2 + plot_layout(heights = c(1, 1.6)))) / pc + plot_layout(heights = c(1.15, 1))
+save_fig(p, "Fig_uncertainty", 190, 195)
