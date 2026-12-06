@@ -3,7 +3,8 @@
 # gathered into one CSV so that they can be checked and the panels rebuilt
 # without retraining.
 #
-# Every row is one fold of one model: sizes (labelled training samples,
+# Every row is one fold of one model (level "fold"), or all its out-of-fold
+# predictions taken together (level "pooled", with cor2): sizes (labelled training samples,
 # spectra in the PCA, test samples) and accuracy (R2, RMSE, bias, CCC, RPIQ),
 # in original units and, for log1p-modelled properties, on the log1p scale.
 # The inputs hold fold metrics only, and so does the output: no spectrum,
@@ -24,7 +25,7 @@ args <- commandArgs(trailingOnly = TRUE)
 opt  <- function(f, d = NULL) if (f %in% args) args[which(args == f) + 1L] else d
 num  <- function(x) if (is.null(x)) NA_real_ else as.numeric(unlist(x))[1]
 
-KEYS <- c("R2", "RMSE", "Bias", "CCC", "RPIQ")
+KEYS <- c("R2", "RMSE", "Bias", "CCC", "RPIQ", "cor2")
 
 json_rows <- function(dir, sub, experiment, keep = function(f) TRUE) {
   if (is.null(dir)) return(NULL)
@@ -40,10 +41,22 @@ json_rows <- function(dir, sub, experiment, keep = function(f) TRUE) {
     for (i in seq_along(pf)) {
       f <- pf[[i]]
       base <- data.frame(experiment = experiment, family = fam,
-                         property = sub("\\.json$", "", basename(fp)), fold = i,
+                         property = sub("\\.json$", "", basename(fp)), level = "fold", fold = i,
                          n_train = ntr[i], n_pca = num(f$n_pca), n_test = nt[i])
       sc <- list(original = f)
       if (!is.null(f$log_scale)) sc$log1p <- f$log_scale
+      for (s in names(sc))
+        out[[length(out) + 1L]] <- cbind(base, model = NA_character_, scale = s,
+          as.data.frame(stats::setNames(lapply(KEYS, function(k) num(sc[[s]][[k]])), KEYS)))
+    }
+    # Metrics of all out-of-fold predictions taken together (cor2 is the
+    # squared correlation the OSSL models report)
+    if (!is.null(js$pooled)) {
+      base <- data.frame(experiment = experiment, family = fam,
+                         property = sub("\\.json$", "", basename(fp)), level = "pooled", fold = NA_real_,
+                         n_train = NA_real_, n_pca = NA_real_, n_test = num(js$pooled$n))
+      sc <- list(original = js$pooled)
+      if (!is.null(js$pooled$log_scale)) sc$log1p <- js$pooled$log_scale
       for (s in names(sc))
         out[[length(out) + 1L]] <- cbind(base, model = NA_character_, scale = s,
           as.data.frame(stats::setNames(lapply(KEYS, function(k) num(sc[[s]][[k]])), KEYS)))
@@ -61,9 +74,9 @@ ablation_rows <- function(dir) {
     for (f in js$per_fold) for (m in c("VAE_single", "VAE_ens5", "MLP_single", "MLP_ens5")) {
       r <- f[[m]]
       out[[length(out) + 1L]] <- data.frame(
-        experiment = "ablation_cv10", family = fam, property = js$prop, fold = num(f$fold),
+        experiment = "ablation_cv10", family = fam, property = js$prop, level = "fold", fold = num(f$fold),
         n_train = NA_real_, n_pca = NA_real_, n_test = num(f$n_test), model = m, scale = js$scale,
-        R2 = num(r$R2), RMSE = num(r$RMSE), Bias = NA_real_, CCC = num(r$CCC), RPIQ = NA_real_)
+        R2 = num(r$R2), RMSE = num(r$RMSE), Bias = NA_real_, CCC = num(r$CCC), RPIQ = NA_real_, cor2 = NA_real_)
     }
   }
   do.call(rbind, out)

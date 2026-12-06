@@ -26,7 +26,7 @@ or sample identifier is written, and the output directory (`paper_figures/` by
 default) is ignored by git and by R CMD build. The ablation writes fold metrics
 only.
 
-`../fold_metrics.R` gathers the fold-level metrics of the random 10-fold,
+`../fold_metrics.R` gathers the fold-level and pooled metrics of the random 10-fold,
 window, leave-one-dataset-out and ablation runs into one CSV (fold sizes and
 accuracy only), from which Tables 2-6 and Figs. 3-5 and 7 can be rebuilt without
 retraining.
