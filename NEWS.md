@@ -1,3 +1,12 @@
+# autoSpectra (development version)
+
+* `cv_train_property()` now records, for every fold, the labelled samples
+  available to the regression (`n_train`) next to the spectra the PCA was
+  fitted on (`n_pca`), and returns how many folds were analysed and how many
+  were skipped for having fewer than 50 training or 5 test samples
+  (`n_folds`, `n_folds_analysed`, `n_folds_skipped`). Skipped folds are now
+  reported as they happen.
+
 # autoSpectra 0.5.1
 
 ## PCA-VAE prediction intervals

@@ -43,6 +43,26 @@ test_that("library PCA excludes every test-fold sample and pooled metrics are ag
   lens <- unlist(rapply(res, length, how = "unlist"))
   expect_true(all(lens < n_lab))
   expect_null(res$per_fold[[1]]$.oof)
+  # Fold sizes: labelled training rows and PCA spectra are recorded apart
+  for (i in 1:3) {
+    expect_equal(res$per_fold[[i]]$n_train, n_lab - length(folds[[i]]))
+    expect_equal(res$per_fold[[i]]$n_pca, nrow(seen[[i]]))
+  }
+  expect_equal(c(res$n_folds, res$n_folds_analysed, res$n_folds_skipped), c(3L, 3L, 0L))
+})
+
+test_that("folds below the minimum size are counted as skipped, empty folds are not", {
+  skip_if_not_installed("Cubist")
+  set.seed(4)
+  n <- 120; X <- matrix(rnorm(n * 10), n, 10); y <- X[, 1] + rnorm(n, sd = 0.2)
+  folds <- list(1:3, 4:60, integer(0))   # 3 test rows (< 5), a valid fold, an empty fold
+  orig <- autoSpectra:::.fit_pca
+  local_mocked_bindings(.fit_pca = function(X, n_components = 120L, scale = FALSE)
+    orig(X, n_components = 3L, scale = scale))
+  res <- suppressMessages(cv_train_property(X, y, "FAM", "clay.tot", folds, list(algorithm = "cubist_pca"),
+                                            committees_grid = 1L, k_inner = 2L))
+  expect_equal(c(res$n_folds, res$n_folds_analysed, res$n_folds_skipped), c(2L, 1L, 1L))
+  expect_equal(res$per_fold[[1]]$n_train, n - 57L)
 })
 
 test_that("a scaled PCA reconstructs the spectra (Q-statistic stays valid)", {

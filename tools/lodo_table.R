@@ -10,14 +10,23 @@
 # on the log1p scale for properties in ossl_l1_log_transform and in original
 # units for clay, silt, sand and pH.
 #
-# Usage: Rscript tools/lodo_table.R [--dir models_paper] [--csv out.csv]
+# Usage: Rscript tools/lodo_table.R [--dir models_paper] [--csv out.csv] [--detail ec]
 #   Markdown tables and summary lines go to stdout; --csv writes every metric.
+#   The fold counts report, per sensor, the labelled samples available to the
+#   regression (n_train), the spectra the PCA was fitted on (n_pca) and the test
+#   samples (n_test). Result files written before n_train was recorded get it
+#   as the property's labelled total minus the fold's test samples, which holds
+#   when no fold was skipped (n_folds_skipped, also reported when present).
+#   --detail <prop> prints, for every fold of that property, R2, RMSE and bias
+#   in original units (and on the log1p scale where modelled so), and the standard deviation of the withheld values,
+#   recovered from RMSE and R2 as RMSE / sqrt(1 - R2).
 
 suppressPackageStartupMessages(pkgload::load_all(".", quiet = TRUE))
 args <- commandArgs(trailingOnly = TRUE)
 opt <- function(f, d) if (f %in% args) args[which(args == f) + 1L] else d
 dir     <- opt("--dir", "models_paper")
 out_csv <- opt("--csv", NULL)
+detail  <- opt("--detail", NULL)
 
 families <- list(
   VisNIR = c(Cubist = "OSSL_VisNIR_Cubist", "PCA-VAE" = "OSSL_VisNIR_PCAVAE",
@@ -81,6 +90,47 @@ for (sensor in names(families)) {
   cat("  properties R2 > 0:", paste(sprintf("%s %d", names(fams), colSums(R2 > 0)), collapse = "; "), "\n")
   cat("  best (weighted):  ", paste(sprintf("%s %d", names(fams), best_count(R2)), collapse = "; "), "\n")
   cat("  best (median fold):", paste(sprintf("%s %d", names(fams), best_count(Rm)), collapse = "; "), "\n")
+}
+
+# ---- Fold counts ----
+fold_counts <- function(family) {
+  do.call(rbind, lapply(list.files(file.path(dir, family, "lodo"), "\\.json$", full.names = TRUE), function(fp) {
+    js <- jsonlite::read_json(fp)
+    pf <- js$per_fold
+    nt <- vapply(pf, function(f) num(f$n_test), numeric(1))
+    ntr <- vapply(pf, function(f) num(f$n_train), numeric(1))
+    if (anyNA(ntr)) ntr <- sum(nt) - nt
+    data.frame(prop = sub("\\.json$", "", basename(fp)), n_test = nt, n_train = ntr,
+               n_pca = vapply(pf, function(f) num(f$n_pca), numeric(1)),
+               skipped = num(js$n_folds_skipped) %||% NA_real_)
+  }))
+}
+cat("\nFold counts (labelled training / PCA spectra / test):\n")
+for (sensor in names(families)) {
+  fc <- fold_counts(families[[sensor]][[1]])
+  if (is.null(fc)) next
+  cat(sprintf("  %s: %d folds; n_train %s-%s; n_pca %s-%s; n_test %s-%s; skipped folds %s\n", sensor, nrow(fc),
+              format(min(fc$n_train), big.mark = ","), format(max(fc$n_train), big.mark = ","),
+              format(min(fc$n_pca), big.mark = ","), format(max(fc$n_pca), big.mark = ","),
+              format(min(fc$n_test), big.mark = ","), format(max(fc$n_test), big.mark = ","),
+              if (all(is.na(fc$skipped))) "not recorded" else sum(unique(fc[, c("prop", "skipped")])$skipped, na.rm = TRUE)))
+}
+
+# ---- Per-fold detail for one property ----
+if (!is.null(detail)) {
+  for (sensor in names(families)) for (f in families[[sensor]]) {
+    fp <- file.path(dir, f, "lodo", paste0(detail, ".json"))
+    if (!file.exists(fp)) next
+    for (x in jsonlite::read_json(fp)$per_fold) {
+      r2 <- num(x$R2); rm <- num(x$RMSE)
+      line <- sprintf("  %s %s: n_test %d  original units: R2 %.2f  RMSE %.3g  bias %+.3g  SD of withheld values %.3g",
+                      f, detail, as.integer(num(x$n_test)), r2, rm, num(x$Bias), rm / sqrt(1 - r2))
+      if (!is.null(x$log_scale))
+        line <- paste0(line, sprintf("  |  log1p: R2 %.2f  RMSE %.3g  bias %+.3g",
+                                     num(x$log_scale$R2), num(x$log_scale$RMSE), num(x$log_scale$Bias)))
+      cat(line, "\n")
+    }
+  }
 }
 
 if (!is.null(out_csv)) {
