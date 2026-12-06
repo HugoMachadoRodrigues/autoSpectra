@@ -1,6 +1,6 @@
 # Manuscript figures
 
-Scripts that rebuild the eight figures of the autoSpectra manuscript from the
+Scripts that rebuild the nine figures of the autoSpectra manuscript from the
 trained models and the official OSSL files. `make_all.sh` runs them in order;
 see its header for the model directories it needs.
 
@@ -12,8 +12,9 @@ see its header for the model directories it needs.
 | 4. PCA-VAE against Cubist; ablation | `fig_vae.R` | `../s2_comparison.R`; `../ablation.R` and `../ablation_table.R` |
 | 5. Instrument windows | `fig_windows.R` | `../window_cv_table.R` |
 | 6. Conformal intervals | `fig_intervals.R` | `data_uncertainty.R` |
-| 7. Random CV against leave-one-dataset-out | `fig_transfer.R` | `../s2_comparison.R`, `../lodo_table.R` |
-| 8. NeoSpectra handheld | `fig_neospectra.R` | `data_spectra.R`, `data_uncertainty.R`, `data_neospectra.R` |
+| 7. Leave-one-dataset-out R² of every model and property | `fig_lodo_heatmap.R` | `../lodo_table.R` |
+| 8. Random CV against leave-one-dataset-out | `fig_transfer.R` | `../s2_comparison.R`, `../lodo_table.R` |
+| 9. NeoSpectra handheld | `fig_neospectra.R` | `data_spectra.R`, `data_uncertainty.R`, `data_neospectra.R` |
 
 `theme.R` holds the shared palette (Cubist orange, PCA-VAE blue; VisNIR purple,
 MIR teal, NeoSpectra amber) and `save_fig()`.
@@ -28,7 +29,7 @@ only.
 
 `../fold_metrics.R` gathers the fold-level and pooled metrics of the random 10-fold,
 window, leave-one-dataset-out and ablation runs into one CSV (fold sizes and
-accuracy only), from which Tables 2-6 and Figs. 3-5 and 7 can be rebuilt without
+accuracy only), from which Tables 2-4 and Figs. 3-5, 7 and 8 can be rebuilt without
 retraining.
 
 Figures are written as PNG (500 dpi, 190 mm wide) and PDF.

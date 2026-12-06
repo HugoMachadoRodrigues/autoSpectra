@@ -26,9 +26,9 @@ Rscript tools/s2_comparison.R --ossl-dir "$MODELS_CV10" --kssl-dir "$MODELS_KSSL
 Rscript tools/window_cv_table.R --dir "$MODELS_PAPER" --full-dir "$MODELS_CV10" --csv "$AGG/window_cv10.csv" > /dev/null
 Rscript tools/lodo_table.R --dir "$MODELS_PAPER" --csv "$AGG/lodo_metrics.csv" > /dev/null
 
-# Figures 1-8
+# Figures 1-9
 python3 tools/figures/fig_workflow.py
-for f in fig_spectra fig_replication fig_vae fig_windows fig_intervals fig_transfer fig_neospectra; do
+for f in fig_spectra fig_replication fig_vae fig_windows fig_intervals fig_lodo_heatmap fig_transfer fig_neospectra; do
   Rscript "tools/figures/$f.R"
 done
 echo "Figures in $FIG_DIR"
