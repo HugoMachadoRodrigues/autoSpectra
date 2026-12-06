@@ -9,21 +9,34 @@ d[, sensor := factor(sensor, levels = c("VisNIR", "MIR"))]
 floor_y <- -1
 d[, lodo_c := pmax(lodo, floor_y)][, clipped := lodo < floor_y]
 nprop <- d[, .(n = uniqueN(prop)), by = sensor]
-pa <- ggplot(d, aes(cv, lodo_c)) +
-  annotate("rect", xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = 0, fill = "#f6f5f1") +
-  geom_abline(slope = 1, intercept = 0, colour = GREY, linetype = "22", linewidth = 0.4) +
+# Slope chart: each line is one property, from its random-CV R2 to its leave-one-dataset-out R2
+s <- rbind(d[, .(sensor, prop, model, design = "Random\n10-fold CV", R2 = cv, clipped = FALSE)],
+           d[, .(sensor, prop, model, design = "Leave one\ndataset out", R2 = lodo_c, clipped)])
+s[, design := factor(design, levels = c("Random\n10-fold CV", "Leave one\ndataset out"))]
+med <- s[, .(R2 = median(R2)), by = .(sensor, model, design)]
+drop <- d[, .(med_cv = median(cv), med_lo = median(lodo), below0 = sum(lodo < 0), n = .N), by = .(sensor, model)]
+drop[, txt := sprintf("%d of %d properties\nbelow 0 when left out", below0, n)]
+s[, panel := factor(paste(sensor, model, sep = " · "), levels = c("VisNIR · Cubist", "VisNIR · PCA-VAE", "MIR · Cubist", "MIR · PCA-VAE"))]
+med[, panel := factor(paste(sensor, model, sep = " · "), levels = levels(s$panel))]
+drop[, panel := factor(paste(sensor, model, sep = " · "), levels = levels(s$panel))]
+pa <- ggplot(s, aes(design, R2, group = prop)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = 0, fill = PAPER) +
   geom_hline(yintercept = 0, colour = GREY, linewidth = 0.3) +
-  geom_line(aes(group = prop), colour = "#cfcdc5", linewidth = 0.3) +
-  geom_point(aes(colour = model, shape = clipped), size = 1.4, alpha = 0.9) +
+  geom_line(aes(colour = model), alpha = 0.35, linewidth = 0.35) +
+  geom_point(aes(colour = model, shape = clipped), size = 1, alpha = 0.7) +
+  geom_line(data = med, aes(group = 1), colour = INK, linewidth = 0.9) +
+  geom_point(data = med, aes(group = 1), colour = INK, size = 1.8) +
+  geom_text(data = drop, aes(x = 0.85, y = -0.9, label = txt), inherit.aes = FALSE, hjust = 0, size = 2.1, colour = QUIET) +
   scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 6), guide = "none") +
-  scale_colour_manual(values = c(Cubist = ORANGE, `PCA-VAE` = BLUE), name = NULL) +
-  facet_wrap(~sensor, labeller = labeller(sensor = function(s) paste0(s, " (", nprop$n[match(s, nprop$sensor)], " properties)"))) +
-  scale_x_continuous(limits = c(min(0.3, floor(10 * min(d$cv)) / 10), 1), breaks = seq(0, 1, 0.2)) + scale_y_continuous(limits = c(floor_y, 1), breaks = seq(-1, 1, 0.5)) +
-  annotate("text", x = min(0.3, floor(10 * min(d$cv)) / 10) + 0.01, y = 0.97, label = "1:1", hjust = 0, size = 2.3, colour = QUIET) +
-  labs(x = "R², random 10-fold CV", y = "R², leave-one-dataset-out", tag = "a",
-       title = "Every property loses accuracy on a dataset the model has not seen",
-       subtitle = "Leave-one-dataset-out: train on all contributing datasets but one, predict the one left out. Each line joins the two models\nfor one property. Shaded: worse than predicting the mean. Triangles: R² below −1, drawn at −1.") +
-  coord_cartesian(clip = "off") + theme_ms() + theme(legend.position = c(0.01, 0.03), legend.justification = c(0, 0), legend.background = element_rect(fill = PAPER, colour = NA), legend.direction = "horizontal")
+  scale_colour_manual(values = c(Cubist = ORANGE, `PCA-VAE` = BLUE), guide = "none") +
+  facet_wrap(~panel, nrow = 1) +
+  scale_x_discrete(expand = expansion(add = 0.25)) +
+  scale_y_continuous(limits = c(floor_y, 1), breaks = seq(-1, 1, 0.5)) +
+  labs(x = NULL, y = expression(R^2), tag = "a",
+       title = "Every model loses accuracy on a dataset it has not seen",
+       subtitle = "One line per property, from random 10-fold CV to leave-one-dataset-out (train on all contributing datasets but one, predict the one\nleft out). Black: median. Shaded: worse than predicting the mean of the withheld dataset. Triangles: R² below −1, drawn at −1.") +
+  theme_ms() + theme(panel.grid.major.x = element_blank(), axis.text.x = element_text(colour = INK, size = 7, lineheight = 0.9),
+                     panel.spacing = unit(4, "mm"))
 w <- dcast(d, sensor + prop + folds ~ model, value.var = c("cv", "lodo"))
 w[, dcv := `cv_PCA-VAE` - cv_Cubist][, dlo := `lodo_PCA-VAE` - lodo_Cubist]
 lim <- 0.6; xr <- c(min(-0.01, min(w$dcv) - 0.005), max(0.16, max(w$dcv) + 0.01))
@@ -36,7 +49,7 @@ pb <- ggplot(w, aes(dcv, dlo_c)) +
   geom_hline(yintercept = 0, colour = GREY, linewidth = 0.3) + geom_vline(xintercept = 0, colour = GREY, linewidth = 0.3) +
   geom_point(aes(colour = sensor, shape = clip), size = 1.6, alpha = 0.9) +
   scale_shape_manual(values = c(no = 16, up = 2, down = 6), guide = "none") +
-  ggrepel::geom_text_repel(data = w[abs(dlo) > 0.25 | dcv > 0.1], aes(label = prop), size = 2, colour = QUIET,
+  ggrepel::geom_text_repel(data = w[abs(dlo) > 0.25 | dcv > 0.1], aes(label = pname(prop)), size = 2, colour = QUIET,
                            segment.colour = "#cfcdc5", segment.size = 0.2, min.segment.length = 0, seed = 1, max.overlaps = 30) +
   annotate("text", x = xr[2] - 0.005, y = 0.57, label = sprintf("PCA-VAE ahead in both\n%d properties", qn(TRUE, TRUE)), hjust = 1, vjust = 1, size = 2.3, colour = BLUE, fontface = "bold", lineheight = 0.9) +
   annotate("text", x = xr[2] - 0.005, y = -0.57, label = sprintf("PCA-VAE ahead only under random CV\n%d properties", qn(FALSE, TRUE)), hjust = 1, vjust = 0, size = 2.3, colour = RED, fontface = "bold", lineheight = 0.9) +
