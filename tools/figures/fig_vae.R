@@ -2,7 +2,9 @@
 # (a) R2 gain of the PCA-VAE ensemble over Cubist for every published model,
 #     coloured by the verdict of tools/s2_comparison.R (corrected resampled
 #     t-test, Benjamini-Hochberg).
-# (b) Ablation on four properties (tools/ablation.R, tools/ablation_table.R):
+# (b) Paired-test verdict per library, stacked, and (c) mean R2 per library
+#     (formerly Table 3).
+# (d) Ablation on four properties (tools/ablation.R, tools/ablation_table.R):
 #     where the gain comes from. Steps share the
 #     folds; the gain is expressed as the reduction in mean squared error
 #     relative to Cubist, 1 - (1 - R2) / (1 - R2_Cubist), so properties with
@@ -30,13 +32,51 @@ pa <- ggplot(v, aes(d, yi)) +
                            segment.colour = GREY, segment.size = 0.2, min.segment.length = 0, seed = 3) +
   scale_colour_manual(values = c(BLUE, "#b9b7ae", RED), name = NULL, drop = TRUE) +
   scale_x_continuous(limits = c(-0.1, 0.23), breaks = seq(-0.05, 0.2, 0.05), labels = function(x) sprintf("%+.2f", x)) +
-  scale_y_continuous(breaks = seq_along(levels(v$lib)), labels = cnt[order(yi), paste0(lib, "\n", txt)], expand = expansion(add = 0.5)) +
+  scale_y_continuous(breaks = seq_along(levels(v$lib)), labels = cnt[order(yi), as.character(lib)], limits = c(0.5, length(levels(v$lib)) + 0.5), expand = c(0, 0)) +
   guides(colour = guide_legend(nrow = 1, override.aes = list(size = 2, alpha = 1))) +
-  labs(x = expression(R^2~"(PCA-VAE)" - R^2~"(Cubist)"), y = NULL, tag = "a",
-       title = sprintf("Under random CV the PCA-VAE beats Cubist in %d of %d models and loses in none", v[cls == levels(cls)[1], .N], nrow(v)),
-       subtitle = "Same folds, spectra and principal components; only the regression differs. Each dot is one property; vertical bar = median.\nColour: paired test across the 10 folds (corrected resampled t-test, Benjamini–Hochberg, 5%).") +
+  labs(x = expression(R^2~"(PCA-VAE)" - R^2~"(Cubist)"), y = NULL, tag = "a") +
   theme_ms() + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK, size = 7.5, lineheight = 1),
                      legend.position = "bottom", legend.justification = "left")
+
+hdr <- ggplot() + theme_void() + theme_ms() + theme(panel.grid = element_blank()) +
+  labs(title = sprintf("Under random CV the PCA-VAE beats Cubist in %d of %d models and loses in none", v[cls == levels(cls)[1], .N], nrow(v)),
+       subtitle = paste0("Same folds, spectra and principal components; only the regression differs. (a) Each dot is one property; vertical bar = median;\n",
+                         "colour: paired test across the 10 folds (corrected resampled t-test, Benjamini–Hochberg, 5%). (b) Properties per verdict;\n",
+                         "no property favoured Cubist. (c) Mean R² per library: published models (pooled r², hollow), Cubist and PCA-VAE; number: PCA-VAE."))
+# ---- b, c (formerly Table 3) ----
+# (b) verdict of the paired test per library, stacked; (c) mean R2 per library
+# of the published models (pooled r2), Cubist and the PCA-VAE (1 - SSE/SST).
+vb <- v[, .N, by = .(lib, yi, cls)]
+vb[, cls := factor(cls, levels = rev(levels(v$cls)))]
+setorder(vb, yi, cls); vb[, x1 := cumsum(N), by = yi][, x0 := x1 - N]
+pb_cnt <- ggplot(vb) +
+  geom_rect(aes(xmin = x0, xmax = x1, ymin = yi - 0.32, ymax = yi + 0.32, fill = cls), colour = "white", linewidth = 0.3) +
+  geom_text(data = vb[N >= 3], aes(x = (x0 + x1) / 2, y = yi, label = N, colour = cls), size = 2.3, show.legend = FALSE) +
+  scale_fill_manual(values = setNames(c(BLUE, "#b9b7ae", RED), levels(v$cls)), guide = "none") +
+  scale_colour_manual(values = setNames(c("white", INK, "white"), levels(v$cls)), guide = "none") +
+  scale_x_continuous(breaks = seq(0, 40, 10), expand = expansion(add = c(0, 1))) +
+  scale_y_continuous(breaks = seq_along(levels(v$lib)), labels = NULL, limits = c(0.5, length(levels(v$lib)) + 0.5), expand = c(0, 0)) +
+  labs(x = "Properties", y = NULL, tag = "b") +
+  theme_ms() + theme(panel.grid.major.y = element_blank(), panel.grid.minor = element_blank())
+mr <- fread(file.path(AGG, "cv10_cubist_pcavae.csv"))
+mr[, lib := factor(LIB_OF[type], levels = levels(v$lib))]
+mr <- melt(mr[, .(Safanelli = mean(paper_R2), Cubist = mean(cubist_R2), `PCA-VAE` = mean(pcavae_R2)), by = lib],
+           id.vars = "lib", variable.name = "model", value.name = "R2")
+mr[, yi := as.integer(lib)]
+MR_COL <- c(Safanelli = INK, Cubist = ORANGE, `PCA-VAE` = BLUE)
+mrr <- mr[, .(lo = min(R2), hi = max(R2), vae = R2[model == "PCA-VAE"]), by = yi]
+pc_mean <- ggplot(mr, aes(R2, yi)) +
+  geom_segment(data = mrr, aes(x = lo, xend = hi, y = yi, yend = yi), colour = LIGHT, linewidth = 2.6, lineend = "round") +
+  geom_point(aes(colour = model, shape = model), size = 1.9, stroke = 0.8) +
+  geom_text(data = mrr, aes(x = hi + 0.018, y = yi, label = sprintf("%.3f", vae)), hjust = 0, size = 2.1, colour = BLUE) +
+  scale_colour_manual(values = MR_COL, labels = c("Safanelli et al.", "Cubist", "PCA-VAE"), name = NULL) +
+  scale_shape_manual(values = c(Safanelli = 1, Cubist = 16, `PCA-VAE` = 16), labels = c("Safanelli et al.", "Cubist", "PCA-VAE"), name = NULL) +
+  scale_x_continuous(limits = c(0.57, 0.99), breaks = seq(0.6, 0.9, 0.1)) +
+  scale_y_continuous(breaks = seq_along(levels(v$lib)), labels = NULL, limits = c(0.5, length(levels(v$lib)) + 0.5), expand = c(0, 0)) +
+  guides(colour = guide_legend(ncol = 1), shape = guide_legend(ncol = 1)) +
+  labs(x = "Mean R²", y = NULL, tag = "c") +
+  theme_ms() + theme(panel.grid.major.y = element_blank(), legend.position = "bottom", legend.justification = "left",
+                     legend.key.height = unit(3, "mm"), legend.text = element_text(size = 6.5))
 
 # ---- b ----
 ab <- fread(file.path(AB_DIR, "ablation_summary.csv"))
@@ -63,11 +103,12 @@ pb <- ggplot(l, aes(red, as.integer(plab))) +
   scale_x_continuous(labels = function(x) paste0(x, "%"), breaks = seq(-10, 60, 10), expand = expansion(add = c(3, 3))) +
   scale_y_continuous(breaks = 1:4, labels = levels(l$plab), expand = expansion(add = c(0.5, 0.9))) +
   guides(colour = guide_legend(nrow = 1), shape = guide_legend(nrow = 1)) +
-  labs(x = "Reduction in mean squared error relative to Cubist (same folds)", y = NULL, tag = "b",
+  labs(x = "Reduction in mean squared error relative to Cubist (same folds)", y = NULL, tag = "d",
        title = "The gain comes from neural networks and ensembling, not from the VAE",
        subtitle = sprintf("Ablation on four properties per sensor, same 10 folds for every model. Green (plain network, no decoder) lies right of blue (PCA-VAE)\nfor the same number of networks in %d of %d comparisons; filled points (five networks) lie right of hollow ones (one network).", n_win, 2L * nrow(ab))) +
   theme_ms() + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK, size = 7.5),
                      legend.position = "bottom", legend.justification = "left", panel.spacing = unit(6, "mm"))
 
-p <- pa / pb + plot_layout(heights = c(1.25, 0.75))
-save_fig(p, "Fig_vae", 190, 175)
+row1 <- (pa | pb_cnt | pc_mean) + plot_layout(widths = c(2.4, 0.8, 0.95))
+p <- wrap_elements(full = hdr) / row1 / pb + plot_layout(heights = c(0.2, 1.15, 0.75))
+save_fig(p, "Fig_vae", 190, 198)
