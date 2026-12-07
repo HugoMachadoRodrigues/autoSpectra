@@ -1,7 +1,8 @@
 # NeoSpectra handheld: (a) its spectra next to the benchtop library after SNV,
 # (b) where its scans fall in the library model's applicability domain,
 # (c) observed against predicted on the same held-out soils for a model trained
-# on handheld scans and one trained on the benchtop library (1350-2500 nm).
+# on handheld scans and one trained on the benchtop library (1350-2500 nm),
+# (d) domain flags and accuracy on all NeoSpectra scans (formerly a table).
 source("tools/figures/theme.R")
 MOD <- c(`Trained on NeoSpectra scans` = BLUE, `Trained on benchtop library, 1350-2500 nm` = ORANGE)
 MOD_LAB <- c(`Trained on NeoSpectra scans` = "Model trained on\nhandheld scans",
@@ -96,5 +97,35 @@ pc <- wrap_elements(full = (labs_col | wrap_plots(cols, nrow = 1)) + plot_layout
                                              plot.title.position = "plot"))) +
   labs(tag = "c") + theme(plot.tag = element_text(face = "bold", size = 10), plot.tag.position = c(0.004, 0.985), plot.tag.location = "panel")
 
-p <- ((pa | pb) + plot_layout(widths = c(1, 1.75))) / pc + plot_layout(heights = c(0.9, 1.45))
-save_fig(p, "Fig_neospectra", 190, 200)
+# ---- d: all NeoSpectra scans under the benchtop model (formerly a table) ----
+tf <- fread(file.path(AGG, "neospectra_transfer.csv"))
+tf[, pl := factor(PROP_LAB[prop], levels = rev(PROP_LAB))]
+PARTS <- c("Flagged by Q", "Flagged by T² only", "Accepted by both checks")
+bars <- rbind(tf[, .(pl, part = PARTS[1], v = flag_q)], tf[, .(pl, part = PARTS[2], v = flag_q_t2 - flag_q)],
+              tf[, .(pl, part = PARTS[3], v = 1 - flag_q_t2)])
+bars[, part := factor(part, levels = rev(PARTS))]
+f2 <- function(x) gsub("-", "−", ifelse(abs(x) >= 9.995, sprintf("%.1f", x), sprintf("%.2f", x)))
+XC <- c(1.08, 1.24, 1.40, 1.56)
+cols_d <- rbind(tf[, .(pl, x = XC[1], v = f2(R2_all))], tf[, .(pl, x = XC[2], v = f2(R2_in_q))],
+                tf[, .(pl, x = XC[3], v = f2(R2_in_both))], tf[, .(pl, x = XC[4], v = sprintf("%.2f", cor2_all))])
+hdr_d <- data.table(x = XC, lab = c("R², all\nscans", "R², accepted\nby Q", "R², accepted\nby both", "r², all\nscans"))
+pd <- ggplot(bars, aes(v, pl, fill = part)) +
+  geom_col(width = 0.66, colour = "white", linewidth = 0.3) +
+  geom_text(data = bars[v >= 0.06], aes(label = scales::percent(v, accuracy = 1)),
+            position = position_stack(vjust = 0.5), size = 2.1, colour = "white") +
+  geom_text(data = cols_d, aes(x = x, y = pl, label = v), inherit.aes = FALSE, hjust = 0.5, size = 2.3,
+            colour = rep(c(RED, RED, RED, INK), each = nrow(tf))) +
+  geom_text(data = hdr_d, aes(x = x, y = 4.5, label = lab), inherit.aes = FALSE, hjust = 0.5, vjust = 0, size = 2.1,
+            colour = QUIET, lineheight = 0.9) +
+  scale_fill_manual(values = c(`Flagged by Q` = RED, `Flagged by T² only` = "#e79a95", `Accepted by both checks` = GREEN),
+                    breaks = PARTS, name = NULL) +
+  scale_x_continuous(limits = c(0, 1.64), breaks = seq(0, 1, 0.25), labels = scales::percent, expand = c(0, 0)) +
+  scale_y_discrete(expand = expansion(add = c(0.5, 1.5))) + coord_cartesian(clip = "off") +
+  labs(x = "Share of NeoSpectra scans", y = NULL, tag = "d",
+       title = "Most handheld scans are flagged, and the scans both checks accept are still predicted badly",
+       subtitle = "All 8,047–8,067 NeoSpectra scans (2,096–2,106 soils), benchtop 1350–2500 nm PCA-VAE, original units. Bars: share of scans flagged\nby the Q-statistic, flagged only by Hotelling T², and accepted by both (99th-percentile limits). Right: accuracy on all and on accepted scans.") +
+  theme_ms() + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK, lineheight = 0.95),
+                     legend.position = "bottom", legend.justification = "left",
+                     legend.key.size = unit(3, "mm"), legend.margin = margin(t = -2))
+p <- ((pa | pb) + plot_layout(widths = c(1, 1.75))) / pc / pd + plot_layout(heights = c(0.9, 1.45, 0.62))
+save_fig(p, "Fig_neospectra", 190, 245)

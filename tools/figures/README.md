@@ -14,7 +14,7 @@ see its header for the model directories it needs.
 | 6. Conformal intervals | `fig_intervals.R` | `data_uncertainty.R`, `../coverage_delivered.R` |
 | 7. Leave-one-dataset-out R² of every model and property | `fig_lodo_heatmap.R` | `../lodo_table.R` |
 | 8. Random CV against leave-one-dataset-out | `fig_transfer.R` | `../s2_comparison.R`, `../lodo_table.R` |
-| 9. NeoSpectra handheld | `fig_neospectra.R` | `data_spectra.R`, `data_uncertainty.R`, `data_neospectra.R` |
+| 9. NeoSpectra handheld | `fig_neospectra.R` | `data_spectra.R`, `data_uncertainty.R`, `data_neospectra.R` (also the domain flags and accuracy on all NeoSpectra scans, panel d) |
 
 `theme.R` holds the shared palette (Cubist orange, PCA-VAE blue; VisNIR purple,
 MIR teal, NeoSpectra amber) and `save_fig()`.
