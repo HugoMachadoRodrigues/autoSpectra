@@ -21,9 +21,7 @@ pa <- ggplot(s, aes(wl, colour = src, fill = src)) +
   scale_fill_manual(values = c(SENS[["VisNIR"]], SENS[["NeoSpectra"]]), name = NULL) +
   scale_x_continuous(breaks = seq(1400, 2500, 200)) +
   guides(colour = guide_legend(ncol = 1), fill = guide_legend(ncol = 1)) +
-  labs(x = "Wavelength (nm)", y = "Reflectance after SNV", tag = "a",
-       title = "Different instruments, different spectra",
-       subtitle = "Median and interquartile range, 1350–2500 nm.\nThe two sets are different soils.") +
+  labs(x = "Wavelength (nm)", y = "Reflectance after SNV", tag = "a") +
   theme_ms() + theme(legend.position = c(0.02, 0.02), legend.justification = c(0, 0),
                      legend.background = element_rect(fill = "white", colour = NA))
 
@@ -48,9 +46,7 @@ pb <- ggplot(h, aes(lq, lt)) +
   scale_x_continuous(limits = c(-2.8, 3.15), breaks = -2:3, labels = scales::math_format(10^.x)) +
   scale_y_continuous(limits = c(-2.8, 3.15), breaks = -2:3, labels = scales::math_format(10^.x)) +
   coord_equal() +
-  labs(x = "Q-statistic ÷ 99th-percentile limit", y = "Hotelling T² ÷ 99th-percentile limit", tag = "b",
-       title = "The library model's domain check flags the handheld scans",
-       subtitle = "Benchtop 1350–2500 nm model, organic carbon. Dotted lines: limits;\nshaded corner: inside both.") +
+  labs(x = "Q-statistic ÷ 99th-percentile limit", y = "Hotelling T² ÷ 99th-percentile limit", tag = "b") +
   theme_ms() + theme(legend.position = "right", legend.key.height = unit(7, "mm"), legend.key.width = unit(2.5, "mm"),
                      panel.grid.major = element_blank(), panel.spacing = unit(3, "mm"))
 
@@ -90,10 +86,7 @@ rowlab <- function(txt, col) ggplot() + annotate("text", x = 0, y = 0.5, label =
                                                    colour = col, fontface = "bold", lineheight = 0.95) + theme_void()
 labs_col <- rowlab(MOD_LAB[[1]], BLUE) / rowlab(MOD_LAB[[2]], ORANGE)
 pc <- wrap_elements(full = (labs_col | wrap_plots(cols, nrow = 1)) + plot_layout(widths = c(0.07, 1)) +
-  plot_annotation(title = "Same held-out soils, two models: only the one trained on handheld scans predicts them",
-                  subtitle = sprintf("%d–%d soils never used in training; scans averaged per soil; diagonal = perfect agreement; log scale for carbon and nitrogen.",
-                                     min(mm$n_soils), max(mm$n_soils)),
-                  theme = theme_ms() + theme(plot.title = element_text(face = "bold", size = 9, margin = margin(l = 9, b = 2)), plot.subtitle = element_text(size = 8, colour = QUIET, margin = margin(l = 9, b = 4)),
+  plot_annotation(theme = theme_ms() + theme(plot.title = element_text(face = "bold", size = 9, margin = margin(l = 9, b = 2)), plot.subtitle = element_text(size = 8, colour = QUIET, margin = margin(l = 9, b = 4)),
                                              plot.title.position = "plot"))) +
   labs(tag = "c") + theme(plot.tag = element_text(face = "bold", size = 10), plot.tag.position = c(0.004, 0.985), plot.tag.location = "panel")
 
@@ -121,11 +114,9 @@ pd <- ggplot(bars, aes(v, pl, fill = part)) +
                     breaks = PARTS, name = NULL) +
   scale_x_continuous(limits = c(0, 1.64), breaks = seq(0, 1, 0.25), labels = scales::percent, expand = c(0, 0)) +
   scale_y_discrete(expand = expansion(add = c(0.5, 1.5))) + coord_cartesian(clip = "off") +
-  labs(x = "Share of NeoSpectra scans", y = NULL, tag = "d",
-       title = "Most handheld scans are flagged, and the scans both checks accept are still predicted badly",
-       subtitle = "All 8,047–8,067 NeoSpectra scans (2,096–2,106 soils), benchtop 1350–2500 nm PCA-VAE, original units. Bars: share of scans flagged\nby the Q-statistic, flagged only by Hotelling T², and accepted by both (99th-percentile limits). Right: accuracy on all and on accepted scans.") +
+  labs(x = "Share of NeoSpectra scans", y = NULL, tag = "d") +
   theme_ms() + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK, lineheight = 0.95),
                      legend.position = "bottom", legend.justification = "left",
                      legend.key.size = unit(3, "mm"), legend.margin = margin(t = -2))
-p <- ((pa | pb) + plot_layout(widths = c(1, 1.75))) / pc / pd + plot_layout(heights = c(0.9, 1.45, 0.62))
-save_fig(p, "Fig_neospectra", 190, 245)
+p <- ((pa | pb) + plot_layout(widths = c(1, 1.75))) / pc / pd + plot_layout(heights = c(0.9, 1.3, 0.62))
+save_fig(p, "Fig_neospectra", 190, 232)

@@ -20,9 +20,7 @@ pa <- ggplot(cv, aes(100 * level, dev, colour = sensor)) +
   scale_colour_manual(values = SEN, name = NULL) +
   scale_y_continuous(limits = c(-4, 4), breaks = seq(-4, 4, 2), labels = function(x) sprintf("%+d", x)) +
   scale_x_continuous(breaks = c(50, 75, 100)) +
-  labs(x = "Nominal coverage (%)", y = "Observed minus\nnominal (points)", tag = "a",
-       title = "The intervals hold their promised coverage at every level",
-       subtitle = sprintf("Share of held-out soils inside the interval, minus the level asked for, from 50%% to 99%%. Grey band: ±2 points; largest miss %.1f points.", mx)) +
+  labs(x = "Nominal coverage (%)", y = "Observed minus\nnominal (points)", tag = "a") +
   theme_ms() + row_theme + theme(legend.position = "top")
 pb <- ggplot(dc, aes(decile, 100 * coverage90, colour = sensor)) +
   geom_hline(yintercept = 90, colour = GREY, linewidth = 0.3, linetype = "22") +
@@ -30,10 +28,7 @@ pb <- ggplot(dc, aes(decile, 100 * coverage90, colour = sensor)) +
   facet_wrap(~punit, nrow = 1) +
   scale_colour_manual(values = SEN) + scale_x_continuous(breaks = c(1, 5, 10)) +
   scale_y_continuous(limits = c(75, 100), breaks = seq(75, 100, 5)) +
-  labs(x = "Decile of ensemble spread (1 = members agree, 10 = members disagree)", y = "90% interval\ncoverage (%)", tag = "b",
-       title = "Coverage stays near 90% except where the ensemble disagrees most",
-       subtitle = sprintf("Held-out soils grouped by how much the five networks disagree; dashed line: 90%%. Deciles 1–8: %.0f–%.0f%%; deciles 9–10: down to %.0f%%.",
-                          dc[decile <= 8, 100 * min(coverage90)], dc[decile <= 8, 100 * max(coverage90)], dc[decile >= 9, 100 * min(coverage90)])) +
+  labs(x = "Decile of ensemble spread (1 = members agree, 10 = members disagree)", y = "90% interval\ncoverage (%)", tag = "b") +
   theme_ms() + row_theme
 rat <- dc[, .(r = width_orig[decile == 10] / width_orig[decile == 1], y = width_orig[decile == 10]), by = .(punit, sensor)]
 pc <- ggplot(dc, aes(decile, width_orig, colour = sensor)) +
@@ -42,9 +37,7 @@ pc <- ggplot(dc, aes(decile, width_orig, colour = sensor)) +
   facet_wrap(~punit, nrow = 1, scales = "free_y") +
   scale_colour_manual(values = SEN) + scale_x_continuous(breaks = c(1, 5, 10), expand = expansion(add = c(0.5, 1.6))) +
   scale_y_continuous(limits = c(0, NA)) +
-  labs(x = "Decile of ensemble spread (1 = members agree, 10 = members disagree)", y = "Median 90% interval\nwidth (original units)", tag = "c",
-       title = "The interval widens where the ensemble disagrees",
-       subtitle = "Numbers: width in the top decile divided by width in the bottom decile.") +
+  labs(x = "Decile of ensemble spread (1 = members agree, 10 = members disagree)", y = "Median 90% interval\nwidth (original units)", tag = "c") +
   theme_ms() + row_theme
 # (d) Cubist and PCA-VAE side by side (formerly Table 4): coverage of the
 # intervals as predict_soil() delivers them (back-transformed and bounded),
@@ -66,9 +59,7 @@ pd <- ggplot(fc, aes(x, dev, colour = fam, shape = sens)) +
   scale_x_continuous(breaks = 1:3, labels = c("68%", "90%", "95%"), expand = expansion(add = 0.45)) +
   scale_y_continuous(limits = c(-2.5, 2.5), breaks = seq(-2, 2, 1), labels = function(x) sprintf("%+d", x)) +
   guides(colour = guide_legend(order = 1), shape = guide_legend(order = 2)) +
-  labs(x = "Nominal coverage", y = "Observed minus\nnominal (points)", tag = "d",
-       title = "Cubist intervals are as well calibrated as the PCA-VAE's",
-       subtitle = sprintf("Both families as predict_soil() delivers them (back-transformed and bounded), same held-out soils. Largest miss %.1f points.", md)) +
+  labs(x = "Nominal coverage", y = "Observed minus\nnominal (points)", tag = "d") +
   theme_ms() + row_theme + theme(legend.position = "top", panel.grid.major.x = element_blank())
 p <- pa / pb / pc / pd
 save_fig(p, "Fig_intervals", 190, 240)

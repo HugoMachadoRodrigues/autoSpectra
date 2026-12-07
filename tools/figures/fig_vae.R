@@ -38,11 +38,6 @@ pa <- ggplot(v, aes(d, yi)) +
   theme_ms() + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK, size = 7.5, lineheight = 1),
                      legend.position = "bottom", legend.justification = "left")
 
-hdr <- ggplot() + theme_void() + theme_ms() + theme(panel.grid = element_blank()) +
-  labs(title = sprintf("Under random CV the PCA-VAE beats Cubist in %d of %d models and loses in none", v[cls == levels(cls)[1], .N], nrow(v)),
-       subtitle = paste0("Same folds, spectra and principal components; only the regression differs. (a) Each dot is one property; vertical bar = median;\n",
-                         "colour: paired test across the 10 folds (corrected resampled t-test, Benjamini–Hochberg, 5%). (b) Properties per verdict;\n",
-                         "no property favoured Cubist. (c) Mean R² per library: published models (pooled r², hollow), Cubist and PCA-VAE; number: PCA-VAE."))
 # ---- b, c (formerly Table 3) ----
 # (b) verdict of the paired test per library, stacked; (c) mean R2 per library
 # of the published models (pooled r2), Cubist and the PCA-VAE (1 - SSE/SST).
@@ -103,12 +98,10 @@ pb <- ggplot(l, aes(red, as.integer(plab))) +
   scale_x_continuous(labels = function(x) paste0(x, "%"), breaks = seq(-10, 60, 10), expand = expansion(add = c(3, 3))) +
   scale_y_continuous(breaks = 1:4, labels = levels(l$plab), expand = expansion(add = c(0.5, 0.9))) +
   guides(colour = guide_legend(nrow = 1), shape = guide_legend(nrow = 1)) +
-  labs(x = "Reduction in mean squared error relative to Cubist (same folds)", y = NULL, tag = "d",
-       title = "The gain comes from neural networks and ensembling, not from the VAE",
-       subtitle = sprintf("Ablation on four properties per sensor, same 10 folds for every model. Green (plain network, no decoder) lies right of blue (PCA-VAE)\nfor the same number of networks in %d of %d comparisons; filled points (five networks) lie right of hollow ones (one network).", n_win, 2L * nrow(ab))) +
+  labs(x = "Reduction in mean squared error relative to Cubist (same folds)", y = NULL, tag = "d") +
   theme_ms() + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK, size = 7.5),
                      legend.position = "bottom", legend.justification = "left", panel.spacing = unit(6, "mm"))
 
 row1 <- (pa | pb_cnt | pc_mean) + plot_layout(widths = c(2.4, 0.8, 0.95))
-p <- wrap_elements(full = hdr) / row1 / pb + plot_layout(heights = c(0.2, 1.15, 0.75))
-save_fig(p, "Fig_vae", 190, 198)
+p <- row1 / pb + plot_layout(heights = c(1.15, 0.75))
+save_fig(p, "Fig_vae", 190, 180)

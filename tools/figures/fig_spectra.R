@@ -13,9 +13,7 @@ pa <- ggplot(vis, aes(wl)) +
   geom_label(data = feat_v, aes(x = x, y = 0.04, label = lab), size = 2.2, colour = INK, linewidth = 0, fill = "white", lineheight = 0.9) +
   scale_x_continuous(breaks = seq(400, 2500, 300), expand = expansion(0.01)) +
   scale_y_continuous(limits = c(0, 0.87), breaks = seq(0, 0.6, 0.2)) +
-  labs(x = "Wavelength (nm)", y = "Reflectance", tag = "a",
-       title = sprintf("VisNIR library, %s spectra", format(max(vis$n), big.mark = ",")),
-       subtitle = "Line: median; bands: interquartile and 10–90% range. Grey bars: the instrument windows on which models were also trained (Fig. 5).\nLabels: absorption features that carry information on soil properties.") + theme_ms()
+  labs(x = "Wavelength (nm)", y = "Reflectance", tag = "a") + theme_ms()
 pa <- pa + coord_cartesian(clip = "off")
 mir <- q[set == "mir_abs"]
 feat_m <- data.table(y = c(0.15, 0.15, 2.2, 0.15, 0.15), x = c(3620, 2930, 2515, 1790, 1000), lab = c("Al–OH\n(kaolinite)", "C–H\n(organic)", "CO₃\n(calcite)", "Si–O\n(quartz)", "Si–O"))
@@ -28,9 +26,7 @@ pb <- ggplot(mir, aes(wl)) +
   geom_label(data = feat_m, aes(x = x, y = y, label = lab), size = 2.2, colour = INK, linewidth = 0, fill = "white", lineheight = 0.9) +
   scale_x_reverse(breaks = seq(4000, 600, -400), expand = expansion(0.01)) +
   scale_y_continuous(limits = c(0, 2.55)) +
-  labs(x = "Wavenumber (cm⁻¹)", y = "Absorbance", tag = "b",
-       title = sprintf("MIR library, %s spectra", format(max(mir$n), big.mark = ",")),
-       subtitle = "As in a. Shaded: the 700–3800 cm⁻¹ window\nalso modelled (Fig. 5).") + theme_ms()
+  labs(x = "Wavenumber (cm⁻¹)", y = "Absorbance", tag = "b") + theme_ms()
 o <- fread(file.path(AGG, "data_origin.csv"))
 o <- o[, .(N = max(N), k = .N), by = .(sensor, dataset)]
 o[, sensor := factor(fifelse(sensor == "mir", "MIR", "VisNIR"), levels = c("VisNIR", "MIR"))]
@@ -45,9 +41,7 @@ pc <- ggplot(o, aes(N, key, colour = sensor)) +
   scale_colour_manual(values = SENS, guide = "none") +
   scale_y_discrete(labels = function(x) sub("^(VisNIR|MIR) ", "", x)) +
   scale_x_log10(labels = c("100", "1,000", "10,000", "100,000"), breaks = c(100, 1000, 10000, 1e5), expand = expansion(mult = c(0, 0.95))) +
-  labs(x = "Labelled samples (largest over properties; log scale)", y = NULL, tag = "c",
-       title = "Where the samples come from",
-       subtitle = "Contributing datasets of the OSSL. Leave-one-dataset-out\nwithholds one of these at a time; KSSL and LUCAS dominate.") +
+  labs(x = "Labelled samples (largest over properties; log scale)", y = NULL, tag = "c") +
   theme_ms() + theme(panel.grid.major.y = element_blank(), strip.placement = "outside",
                      strip.text.y.left = element_text(angle = 90, face = "bold", hjust = 0.5),
                      axis.text.y = element_text(colour = INK))
@@ -70,9 +64,7 @@ pd <- ggplot(zl, aes(n, prop, fill = fillk)) +
   facet_wrap(~sensor, nrow = 1) +
   scale_fill_manual(values = FILLS, guide = "none") +
   scale_x_continuous(labels = scales::comma, breaks = seq(0, 80000, 20000), expand = expansion(mult = c(0, 0.6))) +
-  labs(x = "Labelled samples", y = NULL, tag = "d",
-       title = "Training and held-out test samples of the four benchmark properties",
-       subtitle = "Grouped 80/20 split of the full-range library, the same for Cubist and PCA-VAE. Dark: training; light: held-out test (number on the right).") +
+  labs(x = "Labelled samples", y = NULL, tag = "d") +
   theme_ms() + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK),
                      panel.spacing.x = unit(8, "mm"), strip.text = element_text(size = 8))
 p <- pa / (pb | pc) / pd + plot_layout(heights = c(1, 1.1, 0.42))
