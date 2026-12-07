@@ -1,4 +1,4 @@
-# Aggregated data for the NeoSpectra figure (Figure 8) and the data-origin
+# Aggregated data for the NeoSpectra figure (Figure 9) and the data-origin
 # panel of Figure 2. The held-out soils of the
 # NeoSpectra-trained PCA-VAE (grouped 80/20 split, seed 42, as in training) are
 # predicted twice: by that model, trained on the handheld instrument itself,
@@ -55,6 +55,26 @@ m <- rbindlist(met); print(m, digits = 3)
 fwrite(m, file.path(OUT, "neospectra_two_models.csv"))
 fwrite(rbindlist(hist), file.path(OUT, "neospectra_obs_pred_hist.csv"))
 rm(jd, pp); invisible(gc(verbose = FALSE))
+
+# ---- Transfer to all NeoSpectra scans, benchtop 1350-2500 nm model (Fig. 9d) ----
+# Accuracy on all scans and on the scans each domain check accepts, and the
+# share of scans each check flags, per property. Aggregates only.
+neo <- neospectra_prepare(include_africa = TRUE)
+pr  <- predict_soil(neo, lib_fid, properties = props, model_dir = MD)
+r2  <- function(o, p) 1 - sum((o - p)^2) / sum((o - mean(o))^2)
+tf  <- list()
+for (prop in props) {
+  ad <- predict_applicability(neo, lib_fid, prop, MD)
+  o <- neo[[prop]]; p <- pr[[prop]]; ok <- is.finite(o) & is.finite(p)
+  iq <- ok & ad$in_domain_q; ib <- ok & ad$in_domain
+  tf[[prop]] <- data.table(prop, n_scans = sum(ok), n_soils = uniqueN(neo$sample_group[ok]),
+    R2_all = r2(o[ok], p[ok]), cor2_all = cor(o[ok], p[ok])^2,
+    flag_q = 1 - mean(ad$in_domain_q[ok]), flag_q_t2 = 1 - mean(ad$in_domain[ok]),
+    R2_in_q = r2(o[iq], p[iq]), R2_in_both = r2(o[ib], p[ib]))
+}
+tf <- rbindlist(tf); print(tf, digits = 3)
+fwrite(tf, file.path(OUT, "neospectra_transfer.csv"))
+rm(neo, pr); invisible(gc(verbose = FALSE))
 
 # ---- Data origin: labelled spectra per contributing dataset (counts only) ----
 org <- list()
