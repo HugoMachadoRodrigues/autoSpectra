@@ -32,9 +32,7 @@ pa <- ggplot(s, aes(design, R2, group = prop)) +
   facet_wrap(~panel, nrow = 1) +
   scale_x_discrete(expand = expansion(add = 0.25)) +
   scale_y_continuous(limits = c(floor_y, 1), breaks = seq(-1, 1, 0.5)) +
-  labs(x = NULL, y = expression(R^2), tag = "a",
-       title = "Every model loses accuracy on a dataset it has not seen",
-       subtitle = "One line per property, from random 10-fold CV to leave-one-dataset-out (train on all contributing datasets but one, predict the one\nleft out). Black: median. Shaded: worse than predicting the mean of the withheld dataset. Triangles: R² below −1, drawn at −1.") +
+  labs(x = NULL, y = expression(R^2), tag = "a") +
   theme_ms() + theme(panel.grid.major.x = element_blank(), axis.text.x = element_text(colour = INK, size = 7, lineheight = 0.9),
                      panel.spacing = unit(4, "mm"))
 w <- dcast(d, sensor + prop + folds ~ model, value.var = c("cv", "lodo"))
@@ -56,9 +54,7 @@ pb <- ggplot(w, aes(dcv, dlo_c)) +
   scale_colour_manual(values = c(VisNIR = "#7a52c7", MIR = "#2a9d8f"), name = NULL) +
   scale_x_continuous(limits = xr, breaks = seq(-0.05, 0.3, 0.05), labels = function(x) sprintf("%+.2f", x)) +
   scale_y_continuous(limits = c(-lim, lim), breaks = seq(-0.6, 0.6, 0.3), labels = function(x) sprintf("%+.1f", x)) +
-  labs(x = "ΔR², random 10-fold CV", y = "ΔR², leave-one-dataset-out", tag = "b",
-       title = "The PCA-VAE's advantage under random CV often disappears on an unseen dataset",
-       subtitle = "Each dot is one property: ΔR² = PCA-VAE minus Cubist, under random CV (x) and leave-one-dataset-out (y).\nTriangles: beyond ±0.6, drawn at the edge.") +
+  labs(x = "ΔR², random 10-fold CV", y = "ΔR², leave-one-dataset-out", tag = "b") +
   theme_ms() + theme(legend.position = c(0.01, 0.99), legend.justification = c(0, 1), legend.direction = "horizontal")
 p <- pa / pb + plot_layout(heights = c(1, 1.1))
 save_fig(p, "Fig_transfer", 190, 175)

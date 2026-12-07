@@ -31,7 +31,7 @@ panel <- function(sens, tag, title) {
                          breaks = c(-1, -0.5, 0, 0.5, 1), labels = c("≤ −1", "−0.5", "0", "0.5", "1"),
                          name = "R², leave one\ndataset out") +
     scale_x_discrete(position = "top") +
-    labs(x = NULL, y = NULL, tag = tag, title = title) +
+    labs(x = NULL, y = NULL, tag = tag) +
     theme_ms() + theme(panel.grid = element_blank(), axis.text.x.top = element_text(colour = INK, size = 6.5, lineheight = 0.9),
                        axis.text.y = element_text(colour = INK, size = 6.5), legend.key.width = unit(9, "mm"), legend.key.height = unit(2.5, "mm"))
 }
@@ -41,9 +41,5 @@ pv <- pv + theme(legend.position = "bottom", legend.justification = "left", lege
 pm <- pm + theme(legend.position = "none")
 p <- (pv / plot_spacer() + plot_layout(heights = c(17, 11))) | pm
 p <- p + plot_layout(widths = c(1.15, 1)) +
-  plot_annotation(title = "On a withheld dataset, no model is consistently best, and many properties are not predictable at all",
-                  subtitle = paste0("Leave-one-dataset-out R², fold-size-weighted. Left of the black line: the two full-range models; right of it: the PCA-VAE trained on an\n",
-                                    "instrument window. Outlined bold: best model for the property (two decimals). Red: worse than the withheld dataset's mean; colour\n",
-                                    "is capped at −1, the number is not. In brackets: contributing datasets (folds) · share of all test samples in the largest one."),
-                  theme = theme_ms() + theme(plot.title = element_text(face = "bold", size = 9)))
+  plot_annotation(theme = theme_ms() + theme(plot.title = element_text(face = "bold", size = 9)))
 save_fig(p, "Fig_lodo_heatmap", 190, 205)

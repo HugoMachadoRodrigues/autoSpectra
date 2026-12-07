@@ -26,7 +26,6 @@ def poly(pts):
 
 b = [f"<defs><marker id='a' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'>"
      f"<path d='M0 0L10 5L0 10z' fill='{EDGE}'/></marker></defs>"]
-b.append(T(24, 30, 'One pipeline, two regressions, four ways of testing them', 15, INK, 700))
 
 def card(x, y, w, h, title, lines, main=False, dash=None):
     out = [R(x, y, w, h, fill=BLUE if main else 'white', stroke=BLUE if main else EDGE, sw=1.8 if main else 1.1, rx=8,
@@ -83,7 +82,6 @@ px = 418
 b.append(P(f'M{px} 408V448', stroke=BLUE, sw=1.4)); b.append(P(f'M{px - 6} 408H{px + 6}M{px - 6} 448H{px + 6}', stroke=BLUE, sw=1.4))
 b.append(f"<circle cx='{px}' cy='428' r='3.6' fill='{BLUE}'/>")
 # figure references on the left
-b.append(T(L, 482, 'Data: Fig. 2.  Results of each test: right, with the figure that shows them.', 10, QUIET, italic=True))
 
 # ---------------- right: validation designs ----------------
 X, VW = 488, 248
@@ -121,9 +119,9 @@ b.append(P(f'M{X + 42} {y + 44}H{X + 70}', arrow=True))
 b.append(R(X + 74, y + 34, 70, 20, fill=PAPER, stroke=EDGE, rx=4)); b.append(T(X + 109, y + 47.5, 'library model', 9, QUIET, anchor='middle'))
 b.append(T(X + 152, y + 48, 'inside the domain?', 9.5, NEO, 700))
 
-W_, H_ = 760, 492
-svg = (f"<svg xmlns='http://www.w3.org/2000/svg' width='7.48in' height='{7.48 * H_ / W_:.4f}in' viewBox='0 0 {W_} {H_}' "
-       f"font-family='{FONT}'><rect width='{W_}' height='{H_}' fill='white'/>{''.join(b)}</svg>")
+W_, H_, Y0 = 760, 438, 34  # crop: no title or footer
+svg = (f"<svg xmlns='http://www.w3.org/2000/svg' width='7.48in' height='{7.48 * H_ / W_:.4f}in' viewBox='0 {Y0} {W_} {H_}' "
+       f"font-family='{FONT}'><rect y='{Y0}' width='{W_}' height='{H_}' fill='white'/>{''.join(b)}</svg>")
 p = os.path.join(OUT, "Fig_workflow.svg")
 open(p, "w").write(svg)
 subprocess.run(["rsvg-convert", "--dpi-x", "500", "--dpi-y", "500", "-f", "png", "-o", os.path.join(OUT, "Fig_workflow.png"), p], check=True)

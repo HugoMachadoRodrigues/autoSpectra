@@ -21,9 +21,7 @@ pa <- ggplot(cv, aes(paper_R2, cubist_cor2)) +
   scale_x_continuous(breaks = seq(0, 1, 0.2), expand = c(0.01, 0)) +
   scale_y_continuous(breaks = seq(0, 1, 0.2), expand = c(0.01, 0)) +
   coord_equal(xlim = c(0, 1), ylim = c(0, 1)) + guides(colour = guide_legend(nrow = 1, override.aes = list(size = 2.2, alpha = 1))) +
-  labs(x = "Published (Safanelli et al., 2025)", y = "This study", tag = "a",
-       title = "Each of the 141 published models was reproduced",
-       subtitle = "Cubist, random 10-fold CV: squared correlation of the\npooled out-of-fold predictions. Colours: library (b)") +
+  labs(x = "Published (Safanelli et al., 2025)", y = "This study", tag = "a") +
   theme_ms()
 cnt <- cv[, .(n = .N, k = sum(abs(d) <= 0.02), med = median(d)), by = lib][, yi := as.integer(factor(lib, levels = rev(names(LIBS))))]
 cv[, yi := as.integer(factor(lib, levels = rev(names(LIBS))))]
@@ -40,10 +38,7 @@ pb <- ggplot(cv, aes(d, yj)) +
   scale_colour_manual(values = LIBS, guide = "none") +
   scale_y_continuous(breaks = cnt$yi, labels = sprintf("%s\n%d of %d within ±0.02", cnt$lib, cnt$k, cnt$n), expand = expansion(add = c(0.5, 0.8))) +
   scale_x_continuous(breaks = seq(-0.04, 0.08, 0.02), labels = function(x) sprintf("%+.2f", x)) +
-  labs(x = "This study minus published", y = NULL, tag = "b",
-       title = sprintf("%d of 141 agree within ±0.02", n_in),
-       subtitle = sprintf("Median absolute difference %.3f. %d of the %d larger differences\nare in NeoSpectra, the smallest library.", med,
-                          cv[abs(d) > 0.02 & grepl("neospectra", type), .N], cv[abs(d) > 0.02, .N])) +
+  labs(x = "This study minus published", y = NULL, tag = "b") +
   theme_ms() + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK, size = 7, lineheight = 1))
 pa <- pa + theme(legend.position = "none")
 # (c, d) The eight benchmark models (formerly Table 2): pooled r2 of the
@@ -71,9 +66,7 @@ pc <- ggplot(bl, aes(r2, pl)) +
   scale_colour_manual(values = BM_COL, labels = BM_LAB, name = NULL) +
   scale_shape_manual(values = c(Published = 1, Cubist = 16, `PCA-VAE` = 16), labels = BM_LAB, name = NULL) +
   scale_x_continuous(limits = c(0.8, 1.075), breaks = seq(0.8, 1, 0.05)) +
-  labs(x = "r², pooled out-of-fold predictions", y = NULL, tag = "c",
-       title = "The benchmark models: replicated, then improved",
-       subtitle = "Numbers: PCA-VAE minus Cubist in fold-mean R², and the paired test (FDR-adjusted).") +
+  labs(x = "r², pooled out-of-fold predictions", y = NULL, tag = "c") +
   theme_ms() + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK, size = 7),
                      legend.position = "bottom", legend.justification = "left")
 bm[, red := 100 * (pcavae_RMSE / cubist_RMSE - 1)]
@@ -84,8 +77,7 @@ pd <- ggplot(bm, aes(red, pl)) +
   facet_wrap(~sensor, ncol = 1) +
   scale_x_continuous(limits = c(-45, 2), breaks = seq(-40, 0, 10), labels = function(x) paste0(x, "%")) +
   scale_y_discrete(labels = NULL) +
-  labs(x = "RMSE of the PCA-VAE relative to Cubist", y = NULL, tag = "d", title = "RMSE",
-       subtitle = "Numbers: Cubist → PCA-VAE, on the\nmodelling scale.") +
+  labs(x = "RMSE of the PCA-VAE relative to Cubist", y = NULL, tag = "d", ) +
   theme_ms() + theme(panel.grid.major.y = element_blank())
 p <- (pa + pb + plot_layout(widths = c(1, 1.1))) / (pc + pd + plot_layout(widths = c(1.45, 1))) + plot_layout(heights = c(1, 0.85))
 save_fig(p, "Fig_replication", 190, 190)

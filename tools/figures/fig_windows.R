@@ -22,9 +22,7 @@ pa <- ggplot(w, aes(diff, yi)) +
   scale_y_continuous(breaks = cnt$yi, labels = cnt$txt, expand = expansion(add = 0.55)) +
   scale_x_continuous(breaks = seq(-0.1, 0.02, 0.02), labels = function(x) sprintf("%+.2f", x)) +
   guides(colour = guide_legend(nrow = 1, override.aes = list(size = 2, alpha = 1))) +
-  labs(x = expression(R^2~"(window)" - R^2~"(full range)"), y = NULL,
-       title = "Cutting the VisNIR range costs accuracy; cutting the MIR range does not",
-       subtitle = "PCA-VAE trained on the window minus the same model trained on the full range, same 10 folds. Each dot is one property;\nvertical bar = median. Colour: paired test across folds (corrected resampled t-test, Benjamini–Hochberg, 5%).") +
+  labs(x = expression(R^2~"(window)" - R^2~"(full range)"), y = NULL) +
   theme_ms() + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK, size = 7.5, lineheight = 1),
                      legend.position = "bottom", legend.justification = "left")
 
@@ -55,9 +53,7 @@ pb <- ggplot(fo, aes(R2, yi)) +
   facet_wrap(~pl, nrow = 1) +
   scale_y_continuous(breaks = 1:4, labels = rev(WB), expand = expansion(add = c(0.5, 0.75))) +
   scale_x_continuous(limits = c(-1.55, 2.3), breaks = seq(-1.5, 1, 0.5), labels = function(x) sprintf("%.1f", x)) +
-  labs(x = expression(R^2~"of each fold, original units"), y = NULL,
-       title = "For skewed properties the full-range model was the unstable one",
-       subtitle = "VisNIR PCA-VAE, the same 10 folds for every window. Dots: one fold each; bar: mean. Numbers: mean ± SD over folds in original\nunits, and fold-size-weighted R² on the log1p scale, where no window differed detectably from the full range.") +
+  labs(x = expression(R^2~"of each fold, original units"), y = NULL) +
   theme_ms() + theme(panel.grid.major.y = element_blank(), panel.grid.minor = element_blank(),
                      axis.text.y = element_text(colour = INK, size = 7), panel.spacing.x = unit(6, "mm"))
 pa <- pa + labs(tag = "a"); pb <- pb + labs(tag = "b")
