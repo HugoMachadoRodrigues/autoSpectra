@@ -8,7 +8,7 @@ see its header for the model directories it needs.
 |---|---|---|
 | 1. Pipeline and validation designs | `fig_workflow.py` (needs `rsvg-convert`) | none |
 | 2. Spectra and origin of the data | `fig_spectra.R` | `data_spectra.R`, `data_neospectra.R` (counts per dataset) |
-| 3. Replication of the published Cubist models | `fig_replication.R` | `../s2_comparison.R` |
+| 3. Replication of the published Cubist models; the eight benchmark models | `fig_replication.R` | `../s2_comparison.R` |
 | 4. PCA-VAE against Cubist (per property, per library); ablation | `fig_vae.R` | `../s2_comparison.R`; `../ablation.R` and `../ablation_table.R` |
 | 5. Instrument windows; fold-level R² of two skewed properties | `fig_windows.R` | `../window_cv_table.R`; `../paper_metrics/fold_metrics.csv` |
 | 6. Conformal intervals | `fig_intervals.R` | `data_uncertainty.R`, `../coverage_delivered.R` |
@@ -29,7 +29,7 @@ only.
 
 `../fold_metrics.R` gathers the fold-level and pooled metrics of the random 10-fold,
 window, leave-one-dataset-out and ablation runs into one CSV (fold sizes and
-accuracy only), from which Table 2 and Figs. 3-5, 7 and 8 can be rebuilt without
+accuracy only), from which Figs. 3-5, 7 and 8 can be rebuilt without
 retraining.
 
 Figures are written as PNG (500 dpi, 190 mm wide) and PDF.
