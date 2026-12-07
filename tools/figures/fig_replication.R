@@ -1,5 +1,6 @@
 # Replication of the published OSSL Cubist models (Safanelli et al., 2025, Table S2):
-# squared correlation of pooled out-of-fold predictions, published against ours.
+# squared correlation of pooled out-of-fold predictions, published against ours;
+# (c, d) the eight benchmark models (formerly Table 2).
 source("tools/figures/theme.R")
 cv <- fread(file.path(AGG, "cv10_cubist_pcavae.csv"))
 cv[, lib := factor(LIB_OF[type], levels = names(LIBS))]
@@ -45,5 +46,46 @@ pb <- ggplot(cv, aes(d, yj)) +
                           cv[abs(d) > 0.02 & grepl("neospectra", type), .N], cv[abs(d) > 0.02, .N])) +
   theme_ms() + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK, size = 7, lineheight = 1))
 pa <- pa + theme(legend.position = "none")
-p <- pa + pb + plot_layout(widths = c(1, 1.1))
-save_fig(p, "Fig_replication", 190, 105)
+# (c, d) The eight benchmark models (formerly Table 2): pooled r2 of the
+# published Cubist, our Cubist and the PCA-VAE, with the fold-mean R2 gain and
+# its paired test; RMSE of the PCA-VAE relative to our Cubist on the same folds.
+BM <- c(oc = "Organic carbon (log1p)", n.tot = "Total nitrogen (log1p)", ph.h2o = "pH (water)", clay.tot = "Clay (%)")
+bm <- cv[type %in% c("visnir_ossl", "mir_ossl") & property %in% names(BM)]
+bm[, sensor := fifelse(type == "mir_ossl", "MIR", "VisNIR")]
+bm[, pl := factor(BM[property], levels = rev(BM))]
+bt <- fread(file.path(AGG, "vae_vs_cubist_cv10_bh.csv"))[lib %in% c("VisNIR, OSSL", "MIR, OSSL")]
+bt[, sensor := sub(",.*", "", lib)]
+bm <- merge(bm, bt[, .(sensor, property = prop, dR2 = d, p)], by = c("sensor", "property"))
+bm[, sensor := factor(sensor, levels = c("VisNIR", "MIR"))]
+bl <- melt(bm[, .(sensor, pl, Published = paper_R2, Cubist = cubist_cor2, `PCA-VAE` = pcavae_cor2)], id.vars = c("sensor", "pl"),
+           variable.name = "model", value.name = "r2")
+BM_COL <- c(Published = INK, Cubist = ORANGE, `PCA-VAE` = BLUE)
+BM_LAB <- c("Published (Safanelli et al.)", "Cubist, this study", "PCA-VAE")
+ptxt <- function(p) ifelse(p < 1e-4, "p < 0.0001", sprintf("p = %.3f", p))
+brr <- bl[, .(lo = min(r2), hi = max(r2)), by = .(sensor, pl)]
+pc <- ggplot(bl, aes(r2, pl)) +
+  geom_segment(data = brr, aes(x = lo, xend = hi, yend = pl), colour = LIGHT, linewidth = 2.6, lineend = "round") +
+  geom_point(aes(colour = model, shape = model), size = 1.9, stroke = 0.8) +
+  geom_text(data = bm, aes(x = 1.003, label = sprintf("%+.3f, %s", dR2, ptxt(p))), hjust = 0, size = 2.1, colour = QUIET) +
+  facet_wrap(~sensor, ncol = 1) +
+  scale_colour_manual(values = BM_COL, labels = BM_LAB, name = NULL) +
+  scale_shape_manual(values = c(Published = 1, Cubist = 16, `PCA-VAE` = 16), labels = BM_LAB, name = NULL) +
+  scale_x_continuous(limits = c(0.8, 1.075), breaks = seq(0.8, 1, 0.05)) +
+  labs(x = "r², pooled out-of-fold predictions", y = NULL, tag = "c",
+       title = "The benchmark models: replicated, then improved",
+       subtitle = "Numbers: PCA-VAE minus Cubist in fold-mean R², and the paired test (FDR-adjusted).") +
+  theme_ms() + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK, size = 7),
+                     legend.position = "bottom", legend.justification = "left")
+bm[, red := 100 * (pcavae_RMSE / cubist_RMSE - 1)]
+pd <- ggplot(bm, aes(red, pl)) +
+  geom_vline(xintercept = 0, colour = GREY, linewidth = 0.4) +
+  geom_col(fill = BLUE, width = 0.55, orientation = "y") +
+  geom_text(aes(x = red - 1, label = sprintf("%.2f → %.2f", cubist_RMSE, pcavae_RMSE)), hjust = 1, size = 2.1, colour = QUIET) +
+  facet_wrap(~sensor, ncol = 1) +
+  scale_x_continuous(limits = c(-45, 2), breaks = seq(-40, 0, 10), labels = function(x) paste0(x, "%")) +
+  scale_y_discrete(labels = NULL) +
+  labs(x = "RMSE of the PCA-VAE relative to Cubist", y = NULL, tag = "d", title = "RMSE",
+       subtitle = "Numbers: Cubist → PCA-VAE, on the\nmodelling scale.") +
+  theme_ms() + theme(panel.grid.major.y = element_blank())
+p <- (pa + pb + plot_layout(widths = c(1, 1.1))) / (pc + pd + plot_layout(widths = c(1.45, 1))) + plot_layout(heights = c(1, 0.85))
+save_fig(p, "Fig_replication", 190, 190)
