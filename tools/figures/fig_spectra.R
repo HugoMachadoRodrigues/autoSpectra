@@ -16,6 +16,7 @@ pa <- ggplot(vis, aes(wl)) +
   labs(x = "Wavelength (nm)", y = "Reflectance", tag = "a",
        title = sprintf("VisNIR library, %s spectra", format(max(vis$n), big.mark = ",")),
        subtitle = "Line: median; bands: interquartile and 10–90% range. Grey bars: the instrument windows on which models were also trained (Fig. 5).\nLabels: absorption features that carry information on soil properties.") + theme_ms()
+pa <- pa + coord_cartesian(clip = "off")
 mir <- q[set == "mir_abs"]
 feat_m <- data.table(y = c(0.15, 0.15, 2.2, 0.15, 0.15), x = c(3620, 2930, 2515, 1790, 1000), lab = c("Al–OH\n(kaolinite)", "C–H\n(organic)", "CO₃\n(calcite)", "Si–O\n(quartz)", "Si–O"))
 pb <- ggplot(mir, aes(wl)) +
@@ -50,5 +51,29 @@ pc <- ggplot(o, aes(N, key, colour = sensor)) +
   theme_ms() + theme(panel.grid.major.y = element_blank(), strip.placement = "outside",
                      strip.text.y.left = element_text(angle = 90, face = "bold", hjust = 0.5),
                      axis.text.y = element_text(colour = INK))
-p <- pa / (pb | pc) + plot_layout(heights = c(1, 1.1))
-save_fig(p, "Fig_spectra", 190, 160)
+# (d) Training and held-out test samples of the four benchmark properties
+# (formerly Table 1): grouped 80/20 split, the same for Cubist and PCA-VAE.
+z <- fread(file.path(AGG, "split_sizes.csv"))
+z[, sensor := factor(fifelse(sensor == "mir", "MIR", "VisNIR"), levels = c("VisNIR", "MIR"))]
+z[, prop := factor(PROP_LAB[prop], levels = rev(PROP_LAB))]
+zl <- melt(z, id.vars = c("sensor", "prop"), variable.name = "part", value.name = "n")
+zl[, part := factor(fifelse(part == "n_train", "Training", "Held-out test"), levels = c("Held-out test", "Training"))]
+zl[, fillk := paste(sensor, part)]
+FILLS <- c(`VisNIR Training` = SENS[["VisNIR"]], `VisNIR Held-out test` = "#c9b8ea",
+           `MIR Training` = SENS[["MIR"]], `MIR Held-out test` = "#a9dcd4")
+z[, tot := n_train + n_test]
+pd <- ggplot(zl, aes(n, prop, fill = fillk)) +
+  geom_col(width = 0.68, colour = "white", linewidth = 0.3) +
+  geom_text(data = zl[part == "Training"], aes(x = n / 2, label = scales::comma(n)), size = 2.1, colour = "white") +
+  geom_text(data = z, aes(x = tot, y = prop, label = sprintf("+ %s test  =  %s", scales::comma(n_test), scales::comma(tot))),
+            inherit.aes = FALSE, hjust = -0.05, size = 2.1, colour = QUIET) +
+  facet_wrap(~sensor, nrow = 1) +
+  scale_fill_manual(values = FILLS, guide = "none") +
+  scale_x_continuous(labels = scales::comma, breaks = seq(0, 80000, 20000), expand = expansion(mult = c(0, 0.6))) +
+  labs(x = "Labelled samples", y = NULL, tag = "d",
+       title = "Training and held-out test samples of the four benchmark properties",
+       subtitle = "Grouped 80/20 split of the full-range library, the same for Cubist and PCA-VAE. Dark: training; light: held-out test (number on the right).") +
+  theme_ms() + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK),
+                     panel.spacing.x = unit(8, "mm"), strip.text = element_text(size = 8))
+p <- pa / (pb | pc) / pd + plot_layout(heights = c(1, 1.1, 0.42))
+save_fig(p, "Fig_spectra", 190, 200)
