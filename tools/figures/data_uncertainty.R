@@ -2,14 +2,15 @@
 # rows exactly as train_pca_vae() did (grouped 80/20, seed 42; halves seed 44),
 # predicts them with the saved ensembles and writes only aggregates:
 # coverage per nominal level, coverage and width per spread decile, and 2-D
-# histogram counts of (Q, T2). No sample-level values are written.
+# histogram counts of (Q, T2), and the size of each training and test split.
+# No sample-level values are written.
 suppressMessages(pkgload::load_all(".", quiet = TRUE))
 library(data.table)
 MD  <- Sys.getenv("MODELS_FINAL", "models")
 OUT <- file.path(Sys.getenv("FIG_DIR", "paper_figures"), "agg")
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 props <- c("oc", "n.tot", "ph.h2o", "clay.tot")
-cov_rows <- list(); dec_rows <- list(); chk <- list()
+cov_rows <- list(); dec_rows <- list(); chk <- list(); split_rows <- list()
 for (fid in if (nzchar(Sys.getenv("SKIP_COV"))) character(0) else c("OSSL_VisNIR_PCAVAE", "OSSL_MIR_PCAVAE")) {
   fam <- get_family(fid, MD)
   jd  <- ossl_prepare(fam$sensor_type, properties = ossl_l1_properties)
@@ -21,6 +22,8 @@ for (fid in if (nzchar(Sys.getenv("SKIP_COV"))) character(0) else c("OSSL_VisNIR
     sp   <- .grouped_partition(sum(keep), c(0.80, 0.20), g, seed = 42L)
     b    <- load_pca_vae(fid, prop, MD)
     if (!identical(length(sp[[1]]), as.integer(b$pca$n_train))) stop("n_train mismatch ", fid, "/", prop)
+    split_rows[[length(split_rows) + 1L]] <- data.table(sensor = fam$sensor_type, prop = prop,
+                                                        n_train = length(sp[[1]]), n_test = length(sp[[2]]))
     X_te <- X[sp[[2]], , drop = FALSE]; y_te <- yk[sp[[2]]]
     half <- .grouped_partition(length(y_te), c(0.5, 0.5), g[sp[[2]]], seed = 44L)
     ev   <- half[[2]]
@@ -49,6 +52,7 @@ if (length(chk)) {
 print(do.call(rbind, chk))
 fwrite(rbindlist(cov_rows), file.path(OUT, "coverage_by_level.csv"))
 fwrite(rbindlist(dec_rows), file.path(OUT, "coverage_by_spread_decile.csv"))
+fwrite(rbindlist(split_rows), file.path(OUT, "split_sizes.csv"))  # counts only (Fig. 2d)
 }
 
 # ---- Domain: library held-out spectra vs NeoSpectra scans, 1350-2500 nm model ----
