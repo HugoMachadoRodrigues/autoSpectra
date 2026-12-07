@@ -75,12 +75,18 @@ pc_mean <- ggplot(mr, aes(R2, yi)) +
 
 # ---- b ----
 ab <- fread(file.path(AB_DIR, "ablation_summary.csv"))
-cv <- fread(file.path(AGG, "cv10_cubist_pcavae.csv"))[type %in% c("visnir_ossl", "mir_ossl")]
-cv[, sensor := sub("_ossl", "", type)]
-ab <- merge(ab, cv[, .(sensor, prop = property, Cubist = cubist_R2)], by = c("sensor", "prop"))
+# Reduction in mean squared error relative to Cubist (Eq. 21): fold-size-weighted
+# MSE of each network and of Cubist over the same ten folds and on the same scale.
+fm <- fread("tools/paper_metrics/fold_metrics.csv")[level == "fold"]
+fm[, sensor := fifelse(grepl("_MIR_", family), "mir", "visnir")]
+nn <- fm[experiment == "ablation_cv10", .(sensor, prop = property, fold, scale, step = model, n_test, RMSE)]
+cu <- fm[experiment == "cv10_ossl" & family %in% c("OSSL_VisNIR_Cubist", "OSSL_MIR_Cubist"),
+         .(sensor, prop = property, fold, scale, c_n = n_test, c_RMSE = RMSE)]
+l <- merge(nn, cu, by = c("sensor", "prop", "fold", "scale"))
+stopifnot(nrow(l) == nrow(nn), all(l$n_test == l$c_n))
+l <- l[, .(red = 100 * (1 - sum(n_test * RMSE^2) / sum(n_test * c_RMSE^2))), by = .(sensor, prop, step)]
+l[, step := c(VAE_single = "VAE1", VAE_ens5 = "VAE5", MLP_single = "MLP1", MLP_ens5 = "MLP5")[step]]
 STEP <- c(VAE1 = "1 PCA-VAE", VAE5 = "5 PCA-VAEs (released)", MLP1 = "1 plain network", MLP5 = "5 plain networks")
-l <- melt(ab[, c("sensor", "prop", "Cubist", names(STEP)), with = FALSE], id.vars = c("sensor", "prop", "Cubist"), variable.name = "step", value.name = "R2")
-l[, red := 100 * (1 - (1 - R2) / (1 - Cubist))]
 l[, step := factor(STEP[as.character(step)], levels = STEP)]
 l[, sensor := factor(fifelse(sensor == "mir", "MIR", "VisNIR"), levels = c("VisNIR", "MIR"))]
 l[, plab := factor(PROP_LAB[prop], levels = rev(PROP_LAB))]
