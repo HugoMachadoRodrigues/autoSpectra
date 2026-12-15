@@ -1,6 +1,13 @@
 url: https://HugoMachadoRodrigues.github.io/autoSpectra/
 
 template:
+  opengraph:
+    image:
+      src: man/figures/logo.png
+      alt: "autoSpectra package logo"
+    twitter:
+      creator: "@Hugo_MRodrigues"
+      card: summary_large_image
   bootstrap: 5
   bootswatch: flatly
   bslib:
@@ -52,11 +59,13 @@ reference:
       into a user-local cache. autoSpectra never redistributes OSSL data.
     contents:
       - starts_with("ossl_")
+      - neospectra_prepare
 
   - title: "Pre-trained Models"
     desc: "Download the published model families from Zenodo (one-time setup)"
     contents:
       - download_ossl_models
+      - default_model_dir
       - models_available
       - audit_release_archive
 
@@ -64,6 +73,7 @@ reference:
     desc: "Predict soil properties, with intervals and applicability domain"
     contents:
       - predict_soil
+      - predict_soil_agnostic
       - predict_applicability
       - format_predictions
       - get_family
@@ -83,6 +93,7 @@ reference:
       - parse_sg
       - sg_safe_params
       - resample_to_grid
+      - prepare_model_input
       - get_wavelengths
       - mask_from_coverage
       - has_spectral_coverage
