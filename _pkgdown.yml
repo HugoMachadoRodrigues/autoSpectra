@@ -1,6 +1,10 @@
 url: https://HugoMachadoRodrigues.github.io/autoSpectra/
 
 template:
+  light-switch: true
+  includes:
+    # The site has its own light and dark themes; ask Dark Reader not to re-colour it
+    in_header: <meta name="darkreader-lock">
   opengraph:
     image:
       src: man/figures/logo.png
@@ -12,6 +16,8 @@ template:
   bootswatch: flatly
   bslib:
     primary: "#4fc3f7"
+    navbar-bg: "#01579B"   # darker shade so white navbar text keeps 4.5:1 contrast
+    navbar-light-bg: "#01579B"
     secondary: "#81c784"
     base_font:
       google: "Source Sans Pro"
@@ -36,7 +42,7 @@ home:
 navbar:
   structure:
     left:  [intro, reference, articles, tutorials, news]
-    right: [search, github, twitter]
+    right: [search, github, twitter, lightswitch]
   components:
     twitter:
       icon: "fab fa-twitter fa-lg"
