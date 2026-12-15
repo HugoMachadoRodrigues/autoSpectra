@@ -9,11 +9,7 @@ instantly.
 ## Usage
 
 ``` r
-get_cached_model(
-  family_id,
-  prop,
-  model_dir = getOption("autoSpectra.model_dir", "models")
-)
+get_cached_model(family_id, prop, model_dir = .default_model_dir())
 ```
 
 ## Arguments

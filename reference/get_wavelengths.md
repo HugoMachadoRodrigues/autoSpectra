@@ -24,3 +24,11 @@ get_wavelengths(df, id_col = "Soil_ID")
 ## Value
 
 A list with `wl` (numeric positions) and `cols` (column names)
+
+## Examples
+
+``` r
+df <- data.frame(Soil_ID = "s1", `400` = 0.2, `402` = 0.21, check.names = FALSE)
+get_wavelengths(df)$wl
+#> [1] 400 402
+```

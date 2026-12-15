@@ -7,3 +7,8 @@ Default local cache directory for OSSL data
 ``` r
 ossl_cache_dir()
 ```
+
+## Value
+
+Character path of the cache directory. It is created when the first OSSL
+file is downloaded.

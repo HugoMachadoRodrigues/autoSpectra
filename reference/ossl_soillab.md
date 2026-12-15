@@ -1,8 +1,7 @@
 # Extract OSSL Level-1 soil lab data for a set of properties
 
-Selects the best representative column for each requested property by
-picking the column with the fewest NAs among candidates matching the
-simplified property name prefix.
+Each property is read from one fixed OSSL column (`.ossl_l1_columns`),
+so its units are known and match `ossl_l1_labels`.
 
 ## Usage
 

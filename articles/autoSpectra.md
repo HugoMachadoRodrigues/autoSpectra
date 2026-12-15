@@ -13,34 +13,52 @@ including how far to trust it.
 library(autoSpectra)
 ```
 
-## The four model families
+## The model families
 
-Each spectral domain has two families. Both are trained on the same OSSL
+Each spectral domain has a Cubist family, a PCA-VAE family, and PCA-VAE
+families for single instrument windows. All are trained on the same OSSL
 data and predict the same properties.
 
 | Family | Sensor | Method | Prediction intervals |
 |----|----|----|----|
-| `OSSL_VisNIR` | VisNIR, 350–2500 nm | masked soilVAE | not yet |
-| `OSSL_VisNIR_Cubist` | VisNIR, 350–2500 nm | Cubist + PCA(120) | yes |
-| `OSSL_MIR` | MIR, 600–4000 cm⁻¹ | masked soilVAE | not yet |
+| `OSSL_VisNIR_Cubist` | VisNIR, 400–2500 nm | Cubist + PCA(120) | yes |
+| `OSSL_VisNIR_PCAVAE` | VisNIR, 400–2500 nm | soilVAE ensemble on PCA(120) | yes |
+| `OSSL_VisNIR_PCAVAE_800`, `_1000`, `_1350` | VisNIR, from 800, 1000 or 1350 to 2500 nm | the same, one window | yes |
 | `OSSL_MIR_Cubist` | MIR, 600–4000 cm⁻¹ | Cubist + PCA(120) | yes |
+| `OSSL_MIR_PCAVAE` | MIR, 600–4000 cm⁻¹ | soilVAE ensemble on PCA(120) | yes |
+| `OSSL_MIR_PCAVAE_700_3800` | MIR, 700–3800 cm⁻¹ | the same, one window | yes |
 
 ``` r
 
 names(model_registry)
-#> [1] "OSSL_VisNIR"        "OSSL_MIR"           "OSSL_VisNIR_Cubist"
-#> [4] "OSSL_MIR_Cubist"
+#>  [1] "OSSL_VisNIR"              "OSSL_MIR"                
+#>  [3] "OSSL_VisNIR_Cubist"       "OSSL_VisNIR_PCAVAE"      
+#>  [5] "OSSL_MIR_PCAVAE"          "OSSL_NeoSpectra_Cubist"  
+#>  [7] "OSSL_NeoSpectra_PCAVAE"   "OSSL_MIR_Cubist"         
+#>  [9] "KSSL_VisNIR_Cubist"       "KSSL_MIR_Cubist"         
+#> [11] "KSSL_VisNIR_PCAVAE"       "KSSL_MIR_PCAVAE"         
+#> [13] "OSSL_VisNIR_PCAVAE_800"   "OSSL_VisNIR_PCAVAE_1000" 
+#> [15] "OSSL_VisNIR_PCAVAE_1350"  "OSSL_MIR_PCAVAE_700_3800"
 get_family("OSSL_VisNIR_Cubist")$citation
 #> [1] "Safanelli et al. (2025) doi:10.1371/journal.pone.0296545"
 ```
 
-- **Cubist + PCA** replicates the method of Safanelli et al. (2025). It
-  is the family validated on held-out datasets (see *How far to trust
-  the predictions*) and the only one that returns prediction intervals.
-  For a full-range instrument, start here.
-- **The masked soilVAE** is built for instruments that cover only part
-  of the range, such as handheld NIR units. It learns to predict from
-  whatever bands are present.
+- **Cubist + PCA** replicates the method of Safanelli et al. (2025) and
+  needs no Python. It is the family validated on held-out datasets (see
+  *How far to trust the predictions*).
+- **PCA-VAE** takes exactly the same input as Cubist and replaces only
+  the regression model with an ensemble of five supervised VAEs from the
+  soilVAE package. On a full-range instrument it is the more accurate
+  choice.
+- **The window families** are the PCA-VAE trained on the range of a real
+  instrument.
+  [`predict_soil_agnostic()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_soil_agnostic.md)
+  sends each spectrum to the widest window it covers, so instruments
+  that cover only part of the range are predicted too, provided their
+  optical response resembles the benchtop instruments in OSSL. No OSSL
+  family transfers to a handheld unit with a different response, such as
+  the NeoSpectra (tested on 9 units: the predictions fail, and most
+  scans are flagged out of domain).
 
 ## Your spectra
 
@@ -62,7 +80,7 @@ resampled to the model’s grid automatically.
 
 Here are two small synthetic data sets standing in for real
 measurements. One is from a full-range laboratory instrument, the other
-from a handheld unit covering 908–1676 nm.
+from an instrument covering 908–1676 nm.
 
 ``` r
 
@@ -91,7 +109,7 @@ lab[1:3, 1:5]
 
 ``` r
 
-plot_spectra(lab, family = get_family("OSSL_VisNIR"),
+plot_spectra(lab, family = get_family("OSSL_VisNIR_Cubist"),
              title = "Synthetic full-range VisNIR spectra")
 ```
 
@@ -99,60 +117,71 @@ plot_spectra(lab, family = get_family("OSSL_VisNIR"),
 
 ### How partial coverage is handled
 
-When your instrument covers only part of the model’s range, the bands it
-does not measure become missing after resampling. A **coverage mask**
-records which bands are real:
+When your instrument covers only part of a model’s range, the bands it
+does not measure become missing after resampling. Rather than guess
+them,
+[`predict_soil_agnostic()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_soil_agnostic.md)
+uses the window family whose whole grid your spectra cover. Here is
+which windows each synthetic instrument covers:
 
 ``` r
 
-fam <- get_family("OSSL_VisNIR")
-wl  <- get_wavelengths(handheld)
-X   <- resample_to_grid(as.matrix(handheld[, wl$cols]), wl$wl, fam$wavegrid)
-
-mask <- mask_from_coverage(X)
-c(model_bands = ncol(mask), measured_bands = sum(mask[1, ]))
-#>    model_bands measured_bands 
-#>           1076            385
+windows <- c("OSSL_VisNIR_PCAVAE", "OSSL_VisNIR_PCAVAE_800",
+             "OSSL_VisNIR_PCAVAE_1000", "OSSL_VisNIR_PCAVAE_1350")
+covers <- function(df, fid) {
+  wl <- get_wavelengths(df)
+  X  <- resample_to_grid(as.matrix(df[, wl$cols]), wl$wl,
+                         get_family(fid)$wavegrid)
+  all(is.finite(X))
+}
+sapply(windows, function(f) c(lab = covers(lab, f),
+                              micro = covers(handheld, f)))
+#>       OSSL_VisNIR_PCAVAE OSSL_VisNIR_PCAVAE_800 OSSL_VisNIR_PCAVAE_1000
+#> lab                 TRUE                   TRUE                    TRUE
+#> micro              FALSE                  FALSE                   FALSE
+#>       OSSL_VisNIR_PCAVAE_1350
+#> lab                      TRUE
+#> micro                   FALSE
 ```
 
-The handheld unit fills 385 of the model’s 1,076 bands. The masked
-soilVAE standardises each spectrum using only those bands
-([`apply_snv_masked()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/apply_snv_masked.md))
-and was trained with random band dropout, so it expects gaps like this.
-The Cubist family has no such mechanism. Use it with instruments that
-cover the full range.
-
-A row with no measured bands at all carries no information, and should
-never reach a model:
-
-``` r
-
-has_spectral_coverage(mask)
-#> [1] TRUE TRUE TRUE TRUE TRUE
-```
+The full-range spectra fit the widest window, 400–2500 nm, and are
+predicted by the full-range PCA-VAE. The 908–1676 nm unit stops short of
+every window:
+[`predict_soil_agnostic()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_soil_agnostic.md)
+leaves its rows as `NA` and warns. For such an instrument, train a model
+on its own spectra with
+[`train_sensor_model()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_sensor_model.md).
 
 ## Download the models
 
 The trained models are published on
-[Zenodo](https://doi.org/10.5281/zenodo.19004686). You download them
-once. They are stored under `models/`, or wherever
+[Zenodo](https://doi.org/10.5281/zenodo.23950129). You download them
+once. Each family is fetched on its own (tens of MB) from the GitHub
+release of the latest Zenodo version and checked against its SHA256 sum;
+only if GitHub cannot be reached does the package fall back to the full
+Zenodo archive (2.6 GB). They are stored in
+[`default_model_dir()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md),
+a folder in `tools::R_user_dir("autoSpectra", "data")`, or wherever
 `options(autoSpectra.model_dir = ...)` points.
 
 ``` r
 
 download_ossl_models("OSSL_VisNIR_Cubist")   # one family
-download_ossl_models()                       # all four
+download_ossl_models(c("OSSL_VisNIR_PCAVAE", "OSSL_VisNIR_PCAVAE_800",
+                       "OSSL_VisNIR_PCAVAE_1000", "OSSL_VisNIR_PCAVAE_1350"))
+download_ossl_models()                       # default families
+download_ossl_models("all")                  # every published family
 
 models_available()
 ```
 
-The soilVAE families also need a working Keras installation. The Cubist
-families need only the `Cubist` package.
+The PCA-VAE and window families also need the soilVAE package and its
+Python backend. The Cubist families need only the `Cubist` package.
 
 ``` r
 
-install.packages("keras3")
-keras3::install_keras()
+install.packages("soilVAE")
+soilVAE::vae_install()
 ```
 
 ## Predict
@@ -165,6 +194,11 @@ pred <- predict_soil(my_spectra, "OSSL_VisNIR_Cubist",
                      properties = c("oc", "clay.tot", "ph.h2o"),
                      with_pi    = TRUE)
 format_predictions(pred)
+
+# Any instrument range: one PCA-VAE window per spectrum
+pred_any <- predict_soil_agnostic(my_spectra, "visnir",
+                                  properties = c("oc", "clay.tot", "ph.h2o"))
+table(pred_any$model_family)
 ```
 
 The result has one row per sample and one column per property, in the
@@ -179,10 +213,11 @@ sapply(c("oc", "clay.tot", "ph.h2o"), property_label)
 #> "Organic Carbon (OC, %)"               "Clay (%)"               "pH (H₂O)"
 ```
 
-With `with_pi = TRUE`, the Cubist families add `<property>_lo` and
-`<property>_hi` columns. They give a 68% prediction interval by default;
-set it with `confidence =`. The intervals are conformal and scaled to
-each sample, so samples the model finds harder get wider intervals.
+With `with_pi = TRUE`, the Cubist and PCA-VAE families add
+`<property>_lo` and `<property>_hi` columns. They give a 68% prediction
+interval by default; set it with `confidence =`. The intervals are
+conformal and scaled to each sample, so samples the model finds harder
+get wider intervals.
 
 ### Check the applicability domain
 
@@ -198,10 +233,14 @@ head(ad)              # score, threshold, in_domain
 plot_applicability(ad)
 ```
 
-The Cubist families use the Q-statistic: the spectral residual left
-after projecting onto the 120 principal components. The soilVAE families
-use the Mahalanobis distance in the latent space. Either way, treat
-out-of-domain predictions with caution, whatever the interval says.
+Every OSSL family checks two distances on its 120 principal components.
+The Q-statistic is the residual the components cannot reproduce:
+features the training spectra do not have. Hotelling T2 is the distance
+along the components: known features in unusual proportions. Each limit
+is the 99th percentile of the training spectra, and a spectrum is in
+domain when it passes both (`in_domain_q`, `in_domain_t2` and `t2` show
+each check). Treat out-of-domain predictions with caution, whatever the
+interval says.
 
 ## How far to trust the predictions
 
@@ -214,20 +253,22 @@ Weighted R² under LODO, Cubist families:
 
 | Property                 | VisNIR | MIR  |
 |--------------------------|--------|------|
-| Organic carbon (`oc`)    | 0.57   | 0.81 |
-| Total nitrogen (`n.tot`) | −4.34  | 0.68 |
-| pH in water (`ph.h2o`)   | 0.48   | 0.76 |
-| Clay (`clay.tot`)        | 0.43   | 0.13 |
+| Organic carbon (`oc`)    | 0.63   | 0.83 |
+| Total nitrogen (`n.tot`) | 0.47   | 0.68 |
+| pH in water (`ph.h2o`)   | 0.63   | 0.76 |
+| Clay (`clay.tot`)        | 0.41   | 0.16 |
 
-A random 80/20 split of the same data gives R² 0.83–0.99 for every one
-of these. That gap is the difference between predicting soils like the
-training data and predicting soils from a new source. Expect the LODO
-figures when your samples come from a region or laboratory that is not
-in the OSSL. VisNIR nitrogen fails badly on one held-out dataset, which
-is what drives its negative R². Clay from MIR also transfers poorly.
+On a random held-out split of the same data, the same models score R²
+0.82–0.99 for every one of these, in line with the 10-fold results
+Safanelli et al. (2025) report. That gap is the difference between
+predicting soils like the training data and predicting soils from a new
+source. Expect the LODO figures when your samples come from a region or
+laboratory that is not in the OSSL. Clay from MIR transfers particularly
+poorly.
 
-The README has the full tables with RMSE, CCC and the comparison against
-Safanelli et al. (2025).
+The README has the full tables, including the side-by-side comparison
+with Safanelli et al. (2025), whose 10-fold results the Cubist family
+reproduces.
 
 ### Why predictions cannot explode
 

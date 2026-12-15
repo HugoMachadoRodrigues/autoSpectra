@@ -29,3 +29,8 @@ save_scaler(mean_y, sd_y, path_base, bounds = NULL)
   the calibration range on the modelling scale, stored so prediction can
   bound the back-transform the same way training scored it. `NULL`
   stores no range.
+
+## Value
+
+Called for its side effect: writes `<path_base>_scaler.rds` and
+`<path_base>_scaler.json`.

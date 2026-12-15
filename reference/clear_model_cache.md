@@ -12,3 +12,9 @@ clear_model_cache()
 ## Value
 
 Invisible `NULL`
+
+## Examples
+
+``` r
+clear_model_cache()
+```

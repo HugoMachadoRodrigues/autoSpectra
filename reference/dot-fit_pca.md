@@ -11,7 +11,7 @@ new spectra and computing Q-statistic residuals.
 ## Usage
 
 ``` r
-.fit_pca(X, n_components = 120L)
+.fit_pca(X, n_components = 120L, scale = FALSE)
 ```
 
 ## Arguments
@@ -24,7 +24,13 @@ new spectra and computing Q-statistic residuals.
 
   Number of PCs to retain (default 120, per Safanelli)
 
+- scale:
+
+  Divide each band by its standard deviation before the PCA, as the OSSL
+  models do (`prcomp(center = TRUE, scale = TRUE)`); bands with no
+  spread keep a divisor of 1
+
 ## Value
 
-List with `rotation`, `center`, `scale`, `n_components`, `scores`,
-`var_explained`
+List with `rotation`, `center`, `scale`, `sdev`, `n_components`,
+`scores`, `var_explained`

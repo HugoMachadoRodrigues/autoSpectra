@@ -7,15 +7,15 @@ launching.
 ## Usage
 
 ``` r
-run_autoSpectra(model_dir = "models", ...)
+run_autoSpectra(model_dir = .default_model_dir(), ...)
 ```
 
 ## Arguments
 
 - model_dir:
 
-  Directory containing trained model subdirectories. Defaults to a
-  "models" folder in the current working directory.
+  Directory containing trained model subdirectories. Defaults to
+  [`default_model_dir()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md).
 
 - ...:
 
@@ -25,3 +25,9 @@ run_autoSpectra(model_dir = "models", ...)
 ## Value
 
 Invisible NULL (called for side effect)
+
+## Examples
+
+``` r
+if (interactive()) run_autoSpectra()
+```

@@ -7,7 +7,7 @@ for model training.
 
 ``` r
 ossl_prepare(
-  sensor_type = c("visnir", "mir"),
+  sensor_type = c("visnir", "mir", "neospectra"),
   cache_dir = ossl_cache_dir(),
   properties = ossl_l1_properties,
   download_if_missing = TRUE
@@ -18,7 +18,8 @@ ossl_prepare(
 
 - sensor_type:
 
-  "visnir" or "mir"
+  "visnir", "mir" or "neospectra" (the OSSL NeoSpectra library, see
+  [`neospectra_prepare()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/neospectra_prepare.md))
 
 - cache_dir:
 

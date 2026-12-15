@@ -19,3 +19,11 @@ preprocess_visnir(M)
 ## Value
 
 SNV-preprocessed absorbance matrix
+
+## Examples
+
+``` r
+M <- matrix(runif(3 * 1076, 0.2, 0.6), nrow = 3)
+dim(preprocess_visnir(M))
+#> [1]    3 1076
+```

@@ -30,9 +30,17 @@ invert_target_transform(y_hat, prop, bounds = NULL, floor_zero = TRUE)
 
 - floor_zero:
 
-  Clamp the result at 0 for non-negative properties (default `TRUE`;
-  concentrations cannot be negative)
+  Clamp the result to the property's physical range (default `TRUE`):
+  0-100 for texture, 0-14 for pH, non-negative for every other property
 
 ## Value
 
 Numeric vector in original units
+
+## Examples
+
+``` r
+y <- apply_target_transform(c(0.5, 2, 10), "oc")
+invert_target_transform(y, "oc", bounds = target_bounds(y))
+#> [1]  0.5  2.0 10.0
+```

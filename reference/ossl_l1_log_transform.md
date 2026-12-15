@@ -11,3 +11,14 @@ distribution."
 ``` r
 ossl_l1_log_transform
 ```
+
+## Format
+
+A character vector of property codes.
+
+## Examples
+
+``` r
+"oc" %in% ossl_l1_log_transform
+#> [1] TRUE
+```

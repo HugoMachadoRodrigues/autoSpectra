@@ -13,3 +13,7 @@ dir_create(path)
 - path:
 
   Directory path to create
+
+## Value
+
+Invisibly, `path`.

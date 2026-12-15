@@ -12,8 +12,8 @@
 <link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Source_Sans_Pro-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Source_Sans_Pro-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Source_Code_Pro-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Get started with autoSpectra">
@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">autoSpectra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,10 +88,11 @@ including how far to trust it.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://HugoMachadoRodrigues.github.io/autoSpectra/">autoSpectra</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
-<h2 id="the-four-model-families">The four model families<a class="anchor" aria-label="anchor" href="#the-four-model-families"></a>
+<h2 id="the-model-families">The model families<a class="anchor" aria-label="anchor" href="#the-model-families"></a>
 </h2>
-<p>Each spectral domain has two families. Both are trained on the same
-OSSL data and predict the same properties.</p>
+<p>Each spectral domain has a Cubist family, a PCA-VAE family, and
+PCA-VAE families for single instrument windows. All are trained on the
+same OSSL data and predict the same properties.</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -107,22 +108,25 @@ OSSL data and predict the same properties.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>OSSL_VisNIR</code></td>
-<td>VisNIR, 350–2500 nm</td>
-<td>masked soilVAE</td>
-<td>not yet</td>
-</tr>
-<tr class="even">
 <td><code>OSSL_VisNIR_Cubist</code></td>
-<td>VisNIR, 350–2500 nm</td>
+<td>VisNIR, 400–2500 nm</td>
 <td>Cubist + PCA(120)</td>
 <td>yes</td>
 </tr>
+<tr class="even">
+<td><code>OSSL_VisNIR_PCAVAE</code></td>
+<td>VisNIR, 400–2500 nm</td>
+<td>soilVAE ensemble on PCA(120)</td>
+<td>yes</td>
+</tr>
 <tr class="odd">
-<td><code>OSSL_MIR</code></td>
-<td>MIR, 600–4000 cm⁻¹</td>
-<td>masked soilVAE</td>
-<td>not yet</td>
+<td>
+<code>OSSL_VisNIR_PCAVAE_800</code>, <code>_1000</code>,
+<code>_1350</code>
+</td>
+<td>VisNIR, from 800, 1000 or 1350 to 2500 nm</td>
+<td>the same, one window</td>
+<td>yes</td>
 </tr>
 <tr class="even">
 <td><code>OSSL_MIR_Cubist</code></td>
@@ -130,24 +134,51 @@ OSSL data and predict the same properties.</p>
 <td>Cubist + PCA(120)</td>
 <td>yes</td>
 </tr>
+<tr class="odd">
+<td><code>OSSL_MIR_PCAVAE</code></td>
+<td>MIR, 600–4000 cm⁻¹</td>
+<td>soilVAE ensemble on PCA(120)</td>
+<td>yes</td>
+</tr>
+<tr class="even">
+<td><code>OSSL_MIR_PCAVAE_700_3800</code></td>
+<td>MIR, 700–3800 cm⁻¹</td>
+<td>the same, one window</td>
+<td>yes</td>
+</tr>
 </tbody>
 </table>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">model_registry</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "OSSL_VisNIR"        "OSSL_MIR"           "OSSL_VisNIR_Cubist"</span></span>
-<span><span class="co">#&gt; [4] "OSSL_MIR_Cubist"</span></span>
+<span><span class="co">#&gt;  [1] "OSSL_VisNIR"              "OSSL_MIR"                </span></span>
+<span><span class="co">#&gt;  [3] "OSSL_VisNIR_Cubist"       "OSSL_VisNIR_PCAVAE"      </span></span>
+<span><span class="co">#&gt;  [5] "OSSL_MIR_PCAVAE"          "OSSL_NeoSpectra_Cubist"  </span></span>
+<span><span class="co">#&gt;  [7] "OSSL_NeoSpectra_PCAVAE"   "OSSL_MIR_Cubist"         </span></span>
+<span><span class="co">#&gt;  [9] "KSSL_VisNIR_Cubist"       "KSSL_MIR_Cubist"         </span></span>
+<span><span class="co">#&gt; [11] "KSSL_VisNIR_PCAVAE"       "KSSL_MIR_PCAVAE"         </span></span>
+<span><span class="co">#&gt; [13] "OSSL_VisNIR_PCAVAE_800"   "OSSL_VisNIR_PCAVAE_1000" </span></span>
+<span><span class="co">#&gt; [15] "OSSL_VisNIR_PCAVAE_1350"  "OSSL_MIR_PCAVAE_700_3800"</span></span>
 <span><span class="fu"><a href="../reference/get_family.html">get_family</a></span><span class="op">(</span><span class="st">"OSSL_VisNIR_Cubist"</span><span class="op">)</span><span class="op">$</span><span class="va">citation</span></span>
 <span><span class="co">#&gt; [1] "Safanelli et al. (2025) doi:10.1371/journal.pone.0296545"</span></span></code></pre></div>
 <ul>
 <li>
 <strong>Cubist + PCA</strong> replicates the method of Safanelli et
-al. (2025). It is the family validated on held-out datasets (see <em>How
-far to trust the predictions</em>) and the only one that returns
-prediction intervals. For a full-range instrument, start here.</li>
+al. (2025) and needs no Python. It is the family validated on held-out
+datasets (see <em>How far to trust the predictions</em>).</li>
 <li>
-<strong>The masked soilVAE</strong> is built for instruments that
-cover only part of the range, such as handheld NIR units. It learns to
-predict from whatever bands are present.</li>
+<strong>PCA-VAE</strong> takes exactly the same input as Cubist and
+replaces only the regression model with an ensemble of five supervised
+VAEs from the soilVAE package. On a full-range instrument it is the more
+accurate choice.</li>
+<li>
+<strong>The window families</strong> are the PCA-VAE trained on the
+range of a real instrument. <code><a href="../reference/predict_soil_agnostic.html">predict_soil_agnostic()</a></code> sends
+each spectrum to the widest window it covers, so instruments that cover
+only part of the range are predicted too, provided their optical
+response resembles the benchtop instruments in OSSL. No OSSL family
+transfers to a handheld unit with a different response, such as the
+NeoSpectra (tested on 9 units: the predictions fail, and most scans are
+flagged out of domain).</li>
 </ul>
 </div>
 <div class="section level2">
@@ -172,7 +203,7 @@ percentage (0–100). The package converts it to absorbance itself.</li>
 are resampled to the model’s grid automatically.</p>
 <p>Here are two small synthetic data sets standing in for real
 measurements. One is from a full-range laboratory instrument, the other
-from a handheld unit covering 908–1676 nm.</p>
+from an instrument covering 908–1676 nm.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">make_spectra</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">wl</span>, <span class="va">n</span>, <span class="va">prefix</span><span class="op">)</span> <span class="op">{</span></span>
@@ -196,71 +227,90 @@ from a handheld unit covering 908–1676 nm.</p>
 <span><span class="co">#&gt; 2  lab_02 0.3333415 0.3326532 0.3372445 0.3357958</span></span>
 <span><span class="co">#&gt; 3  lab_03 0.3562228 0.3585149 0.3575927 0.3553176</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_spectra.html">plot_spectra</a></span><span class="op">(</span><span class="va">lab</span>, family <span class="op">=</span> <span class="fu"><a href="../reference/get_family.html">get_family</a></span><span class="op">(</span><span class="st">"OSSL_VisNIR"</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_spectra.html">plot_spectra</a></span><span class="op">(</span><span class="va">lab</span>, family <span class="op">=</span> <span class="fu"><a href="../reference/get_family.html">get_family</a></span><span class="op">(</span><span class="st">"OSSL_VisNIR_Cubist"</span><span class="op">)</span>,</span>
 <span>             title <span class="op">=</span> <span class="st">"Synthetic full-range VisNIR spectra"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="autoSpectra_files/figure-html/plot-spectra-1.png" class="r-plt" alt="" width="672"></p>
 <div class="section level3">
 <h3 id="how-partial-coverage-is-handled">How partial coverage is handled<a class="anchor" aria-label="anchor" href="#how-partial-coverage-is-handled"></a>
 </h3>
-<p>When your instrument covers only part of the model’s range, the bands
-it does not measure become missing after resampling. A <strong>coverage
-mask</strong> records which bands are real:</p>
+<p>When your instrument covers only part of a model’s range, the bands
+it does not measure become missing after resampling. Rather than guess
+them, <code><a href="../reference/predict_soil_agnostic.html">predict_soil_agnostic()</a></code> uses the window family whose
+whole grid your spectra cover. Here is which windows each synthetic
+instrument covers:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fam</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_family.html">get_family</a></span><span class="op">(</span><span class="st">"OSSL_VisNIR"</span><span class="op">)</span></span>
-<span><span class="va">wl</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_wavelengths.html">get_wavelengths</a></span><span class="op">(</span><span class="va">handheld</span><span class="op">)</span></span>
-<span><span class="va">X</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/resample_to_grid.html">resample_to_grid</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">handheld</span><span class="op">[</span>, <span class="va">wl</span><span class="op">$</span><span class="va">cols</span><span class="op">]</span><span class="op">)</span>, <span class="va">wl</span><span class="op">$</span><span class="va">wl</span>, <span class="va">fam</span><span class="op">$</span><span class="va">wavegrid</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">mask</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mask_from_coverage.html">mask_from_coverage</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>model_bands <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">mask</span><span class="op">)</span>, measured_bands <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">mask</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    model_bands measured_bands </span></span>
-<span><span class="co">#&gt;           1076            385</span></span></code></pre></div>
-<p>The handheld unit fills 385 of the model’s 1,076 bands. The masked
-soilVAE standardises each spectrum using only those bands
-(<code><a href="../reference/apply_snv_masked.html">apply_snv_masked()</a></code>) and was trained with random band
-dropout, so it expects gaps like this. The Cubist family has no such
-mechanism. Use it with instruments that cover the full range.</p>
-<p>A row with no measured bands at all carries no information, and
-should never reach a model:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/has_spectral_coverage.html">has_spectral_coverage</a></span><span class="op">(</span><span class="va">mask</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] TRUE TRUE TRUE TRUE TRUE</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">windows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"OSSL_VisNIR_PCAVAE"</span>, <span class="st">"OSSL_VisNIR_PCAVAE_800"</span>,</span>
+<span>             <span class="st">"OSSL_VisNIR_PCAVAE_1000"</span>, <span class="st">"OSSL_VisNIR_PCAVAE_1350"</span><span class="op">)</span></span>
+<span><span class="va">covers</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">df</span>, <span class="va">fid</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">wl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_wavelengths.html">get_wavelengths</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span></span>
+<span>  <span class="va">X</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/resample_to_grid.html">resample_to_grid</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">df</span><span class="op">[</span>, <span class="va">wl</span><span class="op">$</span><span class="va">cols</span><span class="op">]</span><span class="op">)</span>, <span class="va">wl</span><span class="op">$</span><span class="va">wl</span>,</span>
+<span>                         <span class="fu"><a href="../reference/get_family.html">get_family</a></span><span class="op">(</span><span class="va">fid</span><span class="op">)</span><span class="op">$</span><span class="va">wavegrid</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">windows</span>, <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lab <span class="op">=</span> <span class="fu">covers</span><span class="op">(</span><span class="va">lab</span>, <span class="va">f</span><span class="op">)</span>,</span>
+<span>                              micro <span class="op">=</span> <span class="fu">covers</span><span class="op">(</span><span class="va">handheld</span>, <span class="va">f</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       OSSL_VisNIR_PCAVAE OSSL_VisNIR_PCAVAE_800 OSSL_VisNIR_PCAVAE_1000</span></span>
+<span><span class="co">#&gt; lab                 TRUE                   TRUE                    TRUE</span></span>
+<span><span class="co">#&gt; micro              FALSE                  FALSE                   FALSE</span></span>
+<span><span class="co">#&gt;       OSSL_VisNIR_PCAVAE_1350</span></span>
+<span><span class="co">#&gt; lab                      TRUE</span></span>
+<span><span class="co">#&gt; micro                   FALSE</span></span></code></pre></div>
+<p>The full-range spectra fit the widest window, 400–2500 nm, and are
+predicted by the full-range PCA-VAE. The 908–1676 nm unit stops short of
+every window: <code><a href="../reference/predict_soil_agnostic.html">predict_soil_agnostic()</a></code> leaves its rows as
+<code>NA</code> and warns. For such an instrument, train a model on its
+own spectra with <code><a href="../reference/train_sensor_model.html">train_sensor_model()</a></code>.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="download-the-models">Download the models<a class="anchor" aria-label="anchor" href="#download-the-models"></a>
 </h2>
-<p>The trained models are published on <a href="https://doi.org/10.5281/zenodo.19004686" class="external-link">Zenodo</a>. You download
-them once. They are stored under <code>models/</code>, or wherever
+<p>The trained models are published on <a href="https://doi.org/10.5281/zenodo.23950129" class="external-link">Zenodo</a>. You download
+them once. Each family is fetched on its own (tens of MB) from the
+GitHub release of the latest Zenodo version and checked against its
+SHA256 sum; only if GitHub cannot be reached does the package fall back
+to the full Zenodo archive (2.6 GB). They are stored in
+<code><a href="../reference/default_model_dir.html">default_model_dir()</a></code>, a folder in
+<code>tools::R_user_dir("autoSpectra", "data")</code>, or wherever
 <code>options(autoSpectra.model_dir = ...)</code> points.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/download_ossl_models.html">download_ossl_models</a></span><span class="op">(</span><span class="st">"OSSL_VisNIR_Cubist"</span><span class="op">)</span>   <span class="co"># one family</span></span>
-<span><span class="fu"><a href="../reference/download_ossl_models.html">download_ossl_models</a></span><span class="op">(</span><span class="op">)</span>                       <span class="co"># all four</span></span>
+<span><span class="fu"><a href="../reference/download_ossl_models.html">download_ossl_models</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"OSSL_VisNIR_PCAVAE"</span>, <span class="st">"OSSL_VisNIR_PCAVAE_800"</span>,</span>
+<span>                       <span class="st">"OSSL_VisNIR_PCAVAE_1000"</span>, <span class="st">"OSSL_VisNIR_PCAVAE_1350"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/download_ossl_models.html">download_ossl_models</a></span><span class="op">(</span><span class="op">)</span>                       <span class="co"># default families</span></span>
+<span><span class="fu"><a href="../reference/download_ossl_models.html">download_ossl_models</a></span><span class="op">(</span><span class="st">"all"</span><span class="op">)</span>                  <span class="co"># every published family</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/models_available.html">models_available</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>The soilVAE families also need a working Keras installation. The
-Cubist families need only the <code>Cubist</code> package.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"keras3"</span><span class="op">)</span></span>
-<span><span class="fu">keras3</span><span class="fu">::</span><span class="fu"><a href="https://keras3.posit.co/reference/install_keras.html" class="external-link">install_keras</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>The PCA-VAE and window families also need the soilVAE package and its
+Python backend. The Cubist families need only the <code>Cubist</code>
+package.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"soilVAE"</span><span class="op">)</span></span>
+<span><span class="fu">soilVAE</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/soilVAE/man/vae_install.html" class="external-link">vae_install</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="predict">Predict<a class="anchor" aria-label="anchor" href="#predict"></a>
 </h2>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">my_spectra</span> <span class="op">&lt;-</span> <span class="fu">readxl</span><span class="fu">::</span><span class="fu"><a href="https://readxl.tidyverse.org/reference/read_excel.html" class="external-link">read_excel</a></span><span class="op">(</span><span class="st">"my_visnir_spectra.xlsx"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/predict_soil.html">predict_soil</a></span><span class="op">(</span><span class="va">my_spectra</span>, <span class="st">"OSSL_VisNIR_Cubist"</span>,</span>
 <span>                     properties <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"oc"</span>, <span class="st">"clay.tot"</span>, <span class="st">"ph.h2o"</span><span class="op">)</span>,</span>
 <span>                     with_pi    <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/format_predictions.html">format_predictions</a></span><span class="op">(</span><span class="va">pred</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/format_predictions.html">format_predictions</a></span><span class="op">(</span><span class="va">pred</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Any instrument range: one PCA-VAE window per spectrum</span></span>
+<span><span class="va">pred_any</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/predict_soil_agnostic.html">predict_soil_agnostic</a></span><span class="op">(</span><span class="va">my_spectra</span>, <span class="st">"visnir"</span>,</span>
+<span>                                  properties <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"oc"</span>, <span class="st">"clay.tot"</span>, <span class="st">"ph.h2o"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">pred_any</span><span class="op">$</span><span class="va">model_family</span><span class="op">)</span></span></code></pre></div>
 <p>The result has one row per sample and one column per property, in the
 property’s original units. Use <code><a href="../reference/property_label.html">property_label()</a></code> to look up
 a unit:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"oc"</span>, <span class="st">"clay.tot"</span>, <span class="st">"ph.h2o"</span><span class="op">)</span>, <span class="va">property_label</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                       oc                 clay.tot                   ph.h2o </span></span>
 <span><span class="co">#&gt; "Organic Carbon (OC, %)"               "Clay (%)"               "pH (H₂O)"</span></span></code></pre></div>
-<p>With <code>with_pi = TRUE</code>, the Cubist families add
+<p>With <code>with_pi = TRUE</code>, the Cubist and PCA-VAE families add
 <code>&lt;property&gt;_lo</code> and <code>&lt;property&gt;_hi</code>
 columns. They give a 68% prediction interval by default; set it with
 <code>confidence =</code>. The intervals are conformal and scaled to
@@ -271,14 +321,19 @@ each sample, so samples the model finds harder get wider intervals.</p>
 <p>A prediction is only as good as the model’s familiarity with the
 spectrum. <code><a href="../reference/predict_applicability.html">predict_applicability()</a></code> flags samples that fall
 outside the training data:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ad</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/predict_applicability.html">predict_applicability</a></span><span class="op">(</span><span class="va">my_spectra</span>, <span class="st">"OSSL_VisNIR_Cubist"</span>, prop <span class="op">=</span> <span class="st">"oc"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ad</span><span class="op">)</span>              <span class="co"># score, threshold, in_domain</span></span>
 <span><span class="fu"><a href="../reference/plot_applicability.html">plot_applicability</a></span><span class="op">(</span><span class="va">ad</span><span class="op">)</span></span></code></pre></div>
-<p>The Cubist families use the Q-statistic: the spectral residual left
-after projecting onto the 120 principal components. The soilVAE families
-use the Mahalanobis distance in the latent space. Either way, treat
-out-of-domain predictions with caution, whatever the interval says.</p>
+<p>Every OSSL family checks two distances on its 120 principal
+components. The Q-statistic is the residual the components cannot
+reproduce: features the training spectra do not have. Hotelling T2 is
+the distance along the components: known features in unusual
+proportions. Each limit is the 99th percentile of the training spectra,
+and a spectrum is in domain when it passes both
+(<code>in_domain_q</code>, <code>in_domain_t2</code> and <code>t2</code>
+show each check). Treat out-of-domain predictions with caution, whatever
+the interval says.</p>
 </div>
 </div>
 <div class="section level2">
@@ -298,35 +353,36 @@ OSSL contributing dataset is held out in turn.</p>
 <tbody>
 <tr class="odd">
 <td>Organic carbon (<code>oc</code>)</td>
-<td>0.57</td>
-<td>0.81</td>
+<td>0.63</td>
+<td>0.83</td>
 </tr>
 <tr class="even">
 <td>Total nitrogen (<code>n.tot</code>)</td>
-<td>−4.34</td>
+<td>0.47</td>
 <td>0.68</td>
 </tr>
 <tr class="odd">
 <td>pH in water (<code>ph.h2o</code>)</td>
-<td>0.48</td>
+<td>0.63</td>
 <td>0.76</td>
 </tr>
 <tr class="even">
 <td>Clay (<code>clay.tot</code>)</td>
-<td>0.43</td>
-<td>0.13</td>
+<td>0.41</td>
+<td>0.16</td>
 </tr>
 </tbody>
 </table>
-<p>A random 80/20 split of the same data gives R² 0.83–0.99 for every
-one of these. That gap is the difference between predicting soils like
-the training data and predicting soils from a new source. Expect the
-LODO figures when your samples come from a region or laboratory that is
-not in the OSSL. VisNIR nitrogen fails badly on one held-out dataset,
-which is what drives its negative R². Clay from MIR also transfers
+<p>On a random held-out split of the same data, the same models score R²
+0.82–0.99 for every one of these, in line with the 10-fold results
+Safanelli et al. (2025) report. That gap is the difference between
+predicting soils like the training data and predicting soils from a new
+source. Expect the LODO figures when your samples come from a region or
+laboratory that is not in the OSSL. Clay from MIR transfers particularly
 poorly.</p>
-<p>The README has the full tables with RMSE, CCC and the comparison
-against Safanelli et al. (2025).</p>
+<p>The README has the full tables, including the side-by-side comparison
+with Safanelli et al. (2025), whose 10-fold results the Cubist family
+reproduces.</p>
 <div class="section level3">
 <h3 id="why-predictions-cannot-explode">Why predictions cannot explode<a class="anchor" aria-label="anchor" href="#why-predictions-cannot-explode"></a>
 </h3>
@@ -336,7 +392,7 @@ on a <code>log1p</code> scale and transformed back with
 log scale becomes an enormous one in original units. For this reason,
 autoSpectra bounds every prediction to the range the model was
 calibrated on before transforming back:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># A model calibrated on organic carbon between 0.1% and 30%</span></span>
 <span><span class="va">y_train</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apply_target_transform.html">apply_target_transform</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">12</span>, <span class="fl">30</span><span class="op">)</span>, <span class="st">"oc"</span><span class="op">)</span></span>
 <span><span class="va">bounds</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/target_bounds.html">target_bounds</a></span><span class="op">(</span><span class="va">y_train</span><span class="op">)</span></span>
@@ -362,7 +418,7 @@ archive is checked by <code><a href="../reference/audit_release_archive.html">au
 uploaded.</p>
 <p>To retrain the models yourself, the data are downloaded from the
 official OSSL storage bucket into a cache in your user directory:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ossl_download.html">ossl_download</a></span><span class="op">(</span><span class="op">)</span>            <span class="co"># about 2 GB, cached locally</span></span>
 <span><span class="fu"><a href="../reference/ossl_cache_dir.html">ossl_cache_dir</a></span><span class="op">(</span><span class="op">)</span>           <span class="co"># where it went</span></span>
 <span></span>
@@ -372,13 +428,13 @@ official OSSL storage bucket into a cache in your user directory:</p>
 <h2 id="interactive-use">Interactive use<a class="anchor" aria-label="anchor" href="#interactive-use"></a>
 </h2>
 <p>For point-and-click prediction, the package includes a Shiny app:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/run_autoSpectra.html">run_autoSpectra</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="citing">Citing<a class="anchor" aria-label="anchor" href="#citing"></a>
 </h2>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"autoSpectra"</span><span class="op">)</span></span></code></pre></div>
 <p>If you use the OSSL data or the pre-trained models, also cite the
 OSSL. If you use the Cubist families, also cite Safanelli et al. (2025),

@@ -17,3 +17,11 @@ preprocess_mir(M)
 ## Value
 
 SNV-preprocessed matrix
+
+## Examples
+
+``` r
+M <- matrix(runif(3 * 1701, 0.2, 1.5), nrow = 3)
+dim(preprocess_mir(M))
+#> [1]    3 1701
+```

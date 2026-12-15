@@ -18,7 +18,7 @@ into a user-local cache. autoSpectra never redistributes OSSL data.
 - [`ossl_l1_log_transform`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/ossl_l1_log_transform.md)
   : Properties that Safanelli log1p-transforms before fitting
 - [`ossl_l1_properties`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/ossl_l1_properties.md)
-  : All OSSL Level-1 harmonized soil property variable names (34
+  : All OSSL Level-1 harmonized soil property variable names (43
   targets)
 - [`ossl_load_raw()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/ossl_load_raw.md)
   : Load a cached OSSL CSV (gzipped) as a data.table
@@ -36,13 +36,17 @@ into a user-local cache. autoSpectra never redistributes OSSL data.
 - [`ossl_visnir_matrix()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/ossl_visnir_matrix.md)
   : Extract OSSL VisNIR spectra as a matrix aligned to the OSSL standard
   grid
+- [`neospectra_prepare()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/neospectra_prepare.md)
+  : Load the OSSL NeoSpectra library for model training
 
 ## Pre-trained Models
 
 Download the published model families from Zenodo (one-time setup)
 
 - [`download_ossl_models()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/download_ossl_models.md)
-  : Download pre-trained OSSL soilVAE models from Zenodo
+  : Download the pre-trained OSSL models from Zenodo
+- [`default_model_dir()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md)
+  : Default directory for downloaded and trained models
 - [`models_available()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/models_available.md)
   : Check whether pre-trained models are available locally
 - [`audit_release_archive()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/audit_release_archive.md)
@@ -54,12 +58,14 @@ Predict soil properties, with intervals and applicability domain
 
 - [`predict_soil()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_soil.md)
   : Predict soil properties from a spectral data frame
+- [`predict_soil_agnostic()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_soil_agnostic.md)
+  : Predict soil properties from spectra of any instrument range
 - [`predict_applicability()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_applicability.md)
   : Compute applicability-domain scores for new spectra
 - [`format_predictions()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/format_predictions.md)
   : Round predictions and rename columns to display labels
 - [`get_family()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/get_family.md)
-  : Lookup a model family from the registry
+  : Lookup a model family
 - [`family_matches()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/family_matches.md)
   : Test whether a family matches a sensor type
 - [`property_label()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/property_label.md)
@@ -84,12 +90,14 @@ Spectral preprocessing, resampling and coverage masks
 - [`apply_snv_masked()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/apply_snv_masked.md)
   : Apply SNV using only the masked (covered) bands of each row
 - [`parse_sg()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/parse_sg.md)
-  : Parse SG parameter string of the form "SG(m,p)", "SG(m,p,d)", etc.
+  : Parse SG parameter string of the form "SG(w,p)", "SG(w,p,d)", etc.
 - [`sg_safe_params()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/sg_safe_params.md)
   : Compute safe SG parameters given available number of columns
 - [`resample_to_grid()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/resample_to_grid.md)
   : Resample a spectral matrix to a target wavelength grid via linear
   interpolation
+- [`prepare_model_input()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/prepare_model_input.md)
+  : Turn resampled spectra into the matrix a model consumes
 - [`get_wavelengths()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/get_wavelengths.md)
   : Extract wavelength/wavenumber positions from a data frame's column
   names
@@ -115,7 +123,7 @@ keeps predictions inside the calibration range
 
 ## soilVAE Family
 
-Masked, sensor-agnostic variational autoencoder
+Masked variational autoencoder for partial-coverage instruments
 
 - [`build_maskedVAE()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/build_maskedVAE.md)
   : Build a masked soilVAE for sensor-agnostic prediction
@@ -130,8 +138,7 @@ Masked, sensor-agnostic variational autoencoder
 - [`spectral_dropout()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/spectral_dropout.md)
   : Random spectral-dropout augmentation for masked-VAE training
 - [`train_ossl_models()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_ossl_models.md)
-  : Train soilVAE models for all properties of one model family using
-  OSSL data
+  : Train models for all properties of one model family using OSSL data
 
 ## Cubist + PCA Family
 
@@ -144,9 +151,27 @@ Replication of Safanelli et al. (2025)
 - [`predict_cubist_pca()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_cubist_pca.md)
   : Predict with a Cubist + PCA bundle
 
+## PCA-VAE Family
+
+The Cubist pipeline with a soilVAE ensemble as the model
+
+- [`train_pca_vae()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_pca_vae.md)
+  : Train a PCA-VAE ensemble for one soil property
+- [`load_pca_vae()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/load_pca_vae.md)
+  : Load a saved PCA-VAE ensemble
+
+## Your Own Instrument
+
+A model family calibrated on an instrument’s own labelled spectra
+
+- [`train_sensor_model()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_sensor_model.md)
+  : Train a model family for one instrument from its own labelled
+  spectra
+
 ## Applicability Domain
 
-Q-statistic (Cubist) and latent-space Mahalanobis distance (soilVAE)
+Q-statistic and Hotelling T2 (Cubist, PCA-VAE) and latent-space
+Mahalanobis distance (soilVAE)
 
 - [`q_statistic()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/q_statistic.md)
   : Compute the Q-statistic for each row of a PCA residual matrix
@@ -154,6 +179,13 @@ Q-statistic (Cubist) and latent-space Mahalanobis distance (soilVAE)
   : Upper Confidence Limit for the Q-statistic (Jackson-Mudholkar 1979)
 - [`predict_q_statistic()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_q_statistic.md)
   : Compute Q-statistic and in-domain flag for new spectra against a
+  fitted PCA
+- [`hotelling_t2()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/hotelling_t2.md)
+  : Hotelling T2 of PCA scores
+- [`hotelling_t2_ucl()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/hotelling_t2_ucl.md)
+  : F-distribution limit for Hotelling T2 of a new observation
+- [`predict_hotelling_t2()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_hotelling_t2.md)
+  : Compute Hotelling T2 and in-domain flag for new spectra against a
   fitted PCA
 - [`mahalanobis_d2()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/mahalanobis_d2.md)
   : Squared Mahalanobis distance against a multivariate Gaussian (mu,
@@ -223,7 +255,7 @@ Model registry and metadata
 - [`model_registry`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/model_registry.md)
   : Official autoSpectra model family registry
 - [`ossl_l1_properties`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/ossl_l1_properties.md)
-  : All OSSL Level-1 harmonized soil property variable names (34
+  : All OSSL Level-1 harmonized soil property variable names (43
   targets)
 - [`ossl_l1_labels`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/ossl_l1_labels.md)
   : Fancy display labels for OSSL L1 properties

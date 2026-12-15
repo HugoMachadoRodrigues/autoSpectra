@@ -34,3 +34,9 @@ plot_predictions(
 ## Value
 
 A ggplot2 object
+
+## Examples
+
+``` r
+obs <- rnorm(30, 10); plot_predictions(obs, obs + rnorm(30, 0, 0.5), "oc")
+```

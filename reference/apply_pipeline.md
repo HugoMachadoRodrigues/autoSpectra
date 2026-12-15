@@ -40,3 +40,12 @@ apply_pipeline(M, steps, mask = NULL, absorbance_base10 = FALSE)
 ## Value
 
 Preprocessed matrix
+
+## Examples
+
+``` r
+M <- matrix(runif(3 * 50, 0.2, 0.6), nrow = 3)
+X <- apply_pipeline(M, c("ABSORBANCE", "SNV"))
+dim(X)
+#> [1]  3 50
+```

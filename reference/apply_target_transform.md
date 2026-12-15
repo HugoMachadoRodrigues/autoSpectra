@@ -21,4 +21,14 @@ apply_target_transform(y, prop)
 
 ## Value
 
-Numeric vector on the modelling scale, with values below -1 set NA
+Numeric vector on the modelling scale; values outside the property's
+physical range (e.g. silt above 100%) are set to NA
+
+## Examples
+
+``` r
+apply_target_transform(c(0.5, 2, 10), "oc")      # log1p
+#> [1] 0.4054651 1.0986123 2.3978953
+apply_target_transform(c(5, 30, 60), "clay.tot")  # unchanged
+#> [1]  5 30 60
+```

@@ -17,3 +17,10 @@ property_label(key)
 ## Value
 
 Human-readable label string
+
+## Examples
+
+``` r
+property_label("clay.tot")
+#> [1] "Clay (%)"
+```

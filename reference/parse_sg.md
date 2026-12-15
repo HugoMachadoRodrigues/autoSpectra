@@ -1,6 +1,6 @@
-# Parse SG parameter string of the form "SG(m,p)", "SG(m,p,d)", etc.
+# Parse SG parameter string of the form "SG(w,p)", "SG(w,p,d)", etc.
 
-Parse SG parameter string of the form "SG(m,p)", "SG(m,p,d)", etc.
+Parse SG parameter string of the form "SG(w,p)", "SG(w,p,d)", etc.
 
 ## Usage
 
@@ -12,8 +12,9 @@ parse_sg(st)
 
 - st:
 
-  Character string like "SG(11,2,1)"
+  Character string like "SG_SMOOTH(11,2)": window length, polynomial
+  order and (optionally) derivative order
 
 ## Value
 
-Named list with m, p, d
+Named list with m (window length), p, d

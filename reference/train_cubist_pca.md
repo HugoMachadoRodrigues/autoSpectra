@@ -13,12 +13,16 @@ train_cubist_pca(
   y,
   family_id,
   prop,
-  out_dir = "models",
+  out_dir = .default_model_dir(),
   n_components = 120L,
   committees_grid = .CUBIST_COMMITTEE_GRID,
   k_inner = 5L,
   inner_subset_n = 2000L,
-  min_n = 50L
+  min_n = 50L,
+  groups = NULL,
+  X_lib = NULL,
+  lib_groups = NULL,
+  pca_scale = FALSE
 )
 ```
 
@@ -42,7 +46,8 @@ train_cubist_pca(
 
 - out_dir:
 
-  Output root (default "models")
+  Output root (default `.default_model_dir()`, see
+  [`default_model_dir`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md))
 
 - n_components:
 
@@ -63,6 +68,25 @@ train_cubist_pca(
 - min_n:
 
   Minimum samples to attempt training (default 50)
+
+- groups:
+
+  Optional group label per row; rows sharing one stay on the same side
+  of the train/test split and of every internal CV fold
+
+- X_lib:
+
+  Optional spectral library for the PCA (every spectrum of the sensor,
+  labelled or not, prepared like `X`); the PCA is fitted on it minus the
+  held-out samples. `NULL` fits it on the training rows.
+
+- lib_groups:
+
+  Sample group per row of `X_lib`, on the labels of `groups`
+
+- pca_scale:
+
+  Scale each band to unit variance before the PCA
 
 ## Value
 

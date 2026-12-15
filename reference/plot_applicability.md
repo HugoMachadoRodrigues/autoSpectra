@@ -2,9 +2,11 @@
 
 Works with the unified data frame returned by
 [`predict_applicability()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_applicability.md)
-for both algorithms. Cubist family uses Q-statistic; VAE family uses
-Mahalanobis distance in latent space. The plot's x-axis label and
-caption adapt to the method recorded in `attr(app_df, "method")`.
+for both algorithms. The Cubist and PCA-VAE families plot the
+Q-statistic, coloured by the combined Q and Hotelling T2 flag; the VAE
+family uses Mahalanobis distance in latent space. The plot's x-axis
+label and caption adapt to the method recorded in
+`attr(app_df, "method")`.
 
 ## Usage
 

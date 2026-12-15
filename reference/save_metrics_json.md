@@ -6,7 +6,7 @@ stats)
 ## Usage
 
 ``` r
-save_metrics_json(path_base, metrics, conf_q, feat_range, latent)
+save_metrics_json(path_base, metrics, conf_q, latent)
 ```
 
 ## Arguments
@@ -23,10 +23,16 @@ save_metrics_json(path_base, metrics, conf_q, feat_range, latent)
 
   List with q90 and q95 conformal quantiles
 
-- feat_range:
-
-  Data frame from feature_minmax()
-
 - latent:
 
   List with mu, Sigma, df, thr95
+
+  The file holds metrics and aggregate model statistics only. Per-band
+  training ranges
+  ([`feature_minmax()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/feature_minmax.md))
+  were stored here until 0.4.0; nothing read them, and each value was
+  one training sample's extreme, so they are no longer published.
+
+## Value
+
+Called for its side effect: writes `<path_base>_metrics.json`.

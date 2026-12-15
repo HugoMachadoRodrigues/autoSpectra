@@ -24,3 +24,15 @@ target_bounds(y_model, pad = 0.05)
 ## Value
 
 List with `lo` and `hi` on the modelling scale
+
+## Examples
+
+``` r
+target_bounds(log1p(c(0.5, 2, 10)))
+#> $lo
+#> [1] 0.3058436
+#> 
+#> $hi
+#> [1] 2.497517
+#> 
+```

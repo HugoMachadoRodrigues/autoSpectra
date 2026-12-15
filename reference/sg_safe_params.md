@@ -12,7 +12,7 @@ sg_safe_params(m, p, ncols)
 
 - m:
 
-  Half-window size (prospectr convention)
+  Window length in bands (made odd if even)
 
 - p:
 
@@ -20,8 +20,8 @@ sg_safe_params(m, p, ncols)
 
 - ncols:
 
-  Number of spectral columns
+  Number of spectral columns available
 
 ## Value
 
-Adjusted list(m, p), or NULL if impossible
+Adjusted list(m, p), or NULL if no valid window fits

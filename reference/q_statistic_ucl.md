@@ -25,3 +25,11 @@ q_statistic_ucl(E, alpha = 0.01)
 ## Value
 
 Numeric scalar UCL_Q
+
+## Examples
+
+``` r
+E <- matrix(rnorm(200), nrow = 50)
+q_statistic_ucl(E)
+#> [1] 11.99629
+```

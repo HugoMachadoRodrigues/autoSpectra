@@ -21,3 +21,11 @@ reflectance_to_absorbance(M, base10 = FALSE)
 ## Value
 
 Absorbance matrix with same dimensions
+
+## Examples
+
+``` r
+reflectance_to_absorbance(matrix(c(0.1, 0.5, 1), nrow = 1))
+#>          [,1]      [,2] [,3]
+#> [1,] 2.302585 0.6931472    0
+```

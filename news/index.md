@@ -1,11 +1,393 @@
 # Changelog
 
-## autoSpectra 0.4.0
+## autoSpectra (development version)
+
+- [`cv_train_property()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/cv_train_property.md)
+  now records, for every fold, the labelled samples available to the
+  regression (`n_train`) next to the spectra the PCA was fitted on
+  (`n_pca`), and returns how many folds were analysed and how many were
+  skipped for having fewer than 50 training or 5 test samples
+  (`n_folds`, `n_folds_analysed`, `n_folds_skipped`). Skipped folds are
+  now reported as they happen.
+
+## autoSpectra 0.5.1
+
+### PCA-VAE prediction intervals
+
+- PCA-VAE and sensor models now take their conformal quantiles with the
+  same finite-sample correction as Cubist: the ceiling((n + 1) q) / n
+  empirical quantile of the calibration scores, which guarantees
+  coverage of at least q when q \<= n / (n + 1). Above that the quantile
+  is capped at the largest calibration score, and coverage is about n /
+  (n + 1). Before, they took the plain empirical quantile, which can
+  fall slightly short of q on small calibration sets. Only newly trained
+  models change; the published models v0.5.1 keep the intervals they
+  were trained with.
+
+### Applicability domain: Hotelling T2
+
+- [`predict_applicability()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_applicability.md)
+  now adds Hotelling T2 on the PC scores to the Q-statistic for the
+  Cubist and PCA-VAE families. Q catches spectra with features the
+  training spectra do not have; T2 catches known features in unusual
+  proportions. A spectrum is in domain when it passes both. New columns:
+  `t2`, `t2_threshold`, `in_domain_q`, `in_domain_t2`; `score` and
+  `threshold` are still the Q-statistic.
+- The T2 limit is the 99th percentile of the training spectra, like the
+  Q limit. The textbook F-distribution limit would flag 15-18% of the
+  OSSL VisNIR library: PC scores of soil spectra have heavy tails.
+- New exported functions
+  [`hotelling_t2()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/hotelling_t2.md),
+  [`hotelling_t2_ucl()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/hotelling_t2_ucl.md)
+  and
+  [`predict_hotelling_t2()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_hotelling_t2.md).
+  The PCA now records the standard deviation of each component (`sdev`,
+  one number per component), and training records `ucl_t2` in the
+  metrics file.
+- Published models v0.5.1 (Zenodo <doi:10.5281/zenodo.24513780>) are the
+  v0.5.0 models with the T2 limit added to each metrics file; nothing
+  else changed. `tools/t2_limits.R` computed the limits from each
+  model’s own training rows (same split, checked against each model’s
+  training count). A model without the limit (v0.5.0 or older) falls
+  back to the Q-statistic alone, with a one-time message. The package
+  itself ships no data.
+
+### Leave-one-dataset-out: the held-out dataset stays out of the PCA
+
+- With `--pca-fit library`, a leave-one-dataset-out fold left out of the
+  PCA only the test samples, that is, the held-out dataset’s samples
+  measured for the property. Its other spectra still shaped the
+  components. Now every spectrum of a held-out dataset is left out
+  ([`cv_train_property()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/cv_train_property.md)
+  gains `lib_datasets` and `datasets`; the run records
+  `pca_fit = "library minus test datasets"`). Random 10-fold CV is
+  unchanged.
+- Each fold also records `n_pca` (spectra in the fold’s PCA) and
+  `n_clipped` (test predictions limited to the training range on the
+  modelling scale).
+
+### Documentation
+
+- README: leave-one-dataset-out now covers every family (Cubist, PCA-VAE
+  and the four window models) and every property measured in at least
+  two OSSL datasets (17 VisNIR, 34 MIR), on the scale of the 10-fold
+  table. The PCA-VAE’s advantage under random CV does not carry over to
+  unseen datasets. `tools/benchmark_table.R --lodo-dir <dir>` reads the
+  per-property runs.
+- New `tools/lodo_table.R` prints the full leave-one-dataset-out table
+  for every property and family, and `tools/window_cv_table.R` compares
+  each window model with the full-range PCA-VAE under 10-fold CV on
+  identical folds (see “Corrected test” below). Both read fold metrics
+  only, never samples.
+- New `tools/figures/`: scripts that rebuild the five manuscript figures
+  (`make_all.sh`). Their intermediate files are aggregates only.
+- README: the Cubist / PCA-VAE comparison now uses Safanelli’s protocol
+  (random 10-fold CV with refitting, identical folds) on all 141 models
+  of the paper’s S2 Table: the PCA-VAE is significantly better in 107
+  and shows no detectable difference in 34. `tools/s2_comparison.R`
+  reports the test.
+- Corrected test: fold differences are tested with the corrected
+  resampled t-test (Nadeau and Bengio, 2003) and Benjamini-Hochberg
+  adjustment (`tools/paired_test.R`), because cross-validation folds
+  share training data. It replaces the paired Wilcoxon test of
+  `tools/s2_comparison.R` and `tools/window_cv_table.R`.
+- New `tools/coverage_delivered.R` (coverage and width of the intervals
+  as delivered), `tools/neospectra_diag.R` (bias of the NeoSpectra
+  transfer) and `tools/filter_counts.R` (laboratory values dropped).
+  Aggregates only.
+- README: the window families are scored on the same held-out samples as
+  the full-range model (the text said otherwise).
+- README: the NeoSpectra transfer test is re-run with the current
+  `OSSL_VisNIR_PCAVAE_1350` model. The Q-statistic flags 62-95% of the
+  scans, Q and T2 together 85-96%; the scans they accept are still
+  predicted badly.
+
+## autoSpectra 0.5.0 (2026-11-23)
+
+### CRAN preparation
+
+- Models are stored by default in
+  [`default_model_dir()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md),
+  a folder in `tools::R_user_dir("autoSpectra", "data")`, instead of
+  `models/` in the working directory.
+  `options(autoSpectra.model_dir = "models")` restores the old location.
+- Examples for the exported functions; unused suggested packages
+  removed.
+
+### Faster model download
+
+- [`download_ossl_models()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/download_ossl_models.md)
+  now fetches only the requested families: it resolves the latest
+  version through the Zenodo record, then downloads each family’s zips
+  from the GitHub release of that version and verifies them against the
+  release’s `SHA256SUMS`. A single family takes tens of MB instead of
+  the 2.6 GB Zenodo archive, which is still used as a fallback when
+  GitHub cannot be reached.
+
+### Cubist 1.0 compatibility and redistribution guard
+
+- Cubist 1.0 keeps the whole training matrix (predictors and response)
+  in a new `$train` field, instead of the `$data` text blob of earlier
+  versions.
+  [`.strip_cubist_data()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/dot-strip_cubist_data.md)
+  now empties both, keeping `$train`’s column structure so predictions
+  are unchanged, and
+  [`audit_release_archive()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/audit_release_archive.md)
+  flags a non-empty `$train`. Models trained with Cubist 1.0 would
+  otherwise have carried the OSSL training data.
+- All Cubist fits and predictions go through
+  [`.cubist_fit()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/dot-cubist_fit.md)
+  /
+  [`.cubist_predict()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/dot-cubist_fit.md),
+  which name predictor columns and pass a data frame, as Cubist 1.0
+  requires. Works with Cubist 0.6 and 1.0.
+
+### Sensor-agnostic prediction by instrument window
+
+- New `predict_soil_agnostic(df, sensor)`: each spectrum is predicted by
+  the PCA-VAE model of the widest instrument window it fully covers
+  (VisNIR 400-2500, 800-2500, 1000-2500 or 1350-2500 nm; MIR 600-4000 or
+  700-3800 cm-1). The result names the model used in a `model_family`
+  column.
+- New window families `OSSL_VisNIR_PCAVAE_800`, `_1000`, `_1350` and
+  `OSSL_MIR_PCAVAE_700_3800`: the OSSL PCA-VAE pipeline trained on one
+  window. In a pilot on cut spectra they scored within 0.04 R2 of the
+  full-coverage PCA-VAE, where the masked soilVAE lost 0.1-0.4.
+- Final models (held-out 20%, mean R2 over all properties): VisNIR 0.735
+  full range, 0.736 / 0.725 / 0.713 from 800 / 1000 / 1350 nm; MIR 0.802
+  for both windows. Masked soilVAE: 0.578 VisNIR, 0.666 MIR; Cubist:
+  0.665, 0.703.
+- VisNIR total sulfur seemed to lose accuracy in the narrow windows on
+  the held-out split (R2 0.80 full range, 0.60 from 1350 nm). The gap is
+  one high-sulfur test sample; a random 10-fold CV of `s.tot` gives R2
+  0.680 +- 0.257 full range, 0.703 +- 0.262 / 0.763 +- 0.115 / 0.759 +-
+  0.077 from 800 / 1000 / 1350 nm. No model changed; the README reports
+  both.
+- The window families are published (`.PUBLISHED_FAMILIES`) and the
+  masked soilVAE families `OSSL_VisNIR` and `OSSL_MIR` no longer are;
+  they stay in the registry so they can still be trained.
+  [`download_ossl_models()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/download_ossl_models.md)
+  now downloads the full-range PCA-VAE and Cubist families by default.
+- The Shiny app offers “VisNIR / MIR - any instrument range”, which runs
+  [`predict_soil_agnostic()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_soil_agnostic.md);
+  [`format_predictions()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/format_predictions.md)
+  keeps its `model_family` column as text.
+- README and vignette describe the window families instead of the masked
+  soilVAE; `tools/benchmark_table.R` drops the masked soilVAE and adds a
+  window table; the held-out, window and interval tables now come from
+  the published models (`--final-dir`).
+
+### Masked soilVAE: optional GPU training
+
+- `options(autoSpectra.vae_device = "gpu")` makes
+  [`train_maskedVAE()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_maskedVAE.md)
+  fit the network in a separate Python process
+  (`inst/python/fit_masked_vae.py`, Keras torch backend), which uses the
+  Apple GPU. PyTorch cannot share the R session with data.table (two
+  OpenMP runtimes crash it). R writes the training matrices to a private
+  temporary folder that is deleted afterwards, then loads the fitted
+  weights into
+  [`build_maskedVAE()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/build_maskedVAE.md)
+  and checks that they reproduce the Python predictions. Evaluation and
+  the saved model are unchanged.
+- A watchdog kills the process if it stops reporting progress
+  (`autoSpectra.vae_stall_sec`, default 180 s;
+  `autoSpectra.vae_startup_sec`, default 600 s, before the first
+  report). Any failure falls back to the CPU.
+
+### Masked soilVAE: KL annealing fix
+
+- Fix: the KL weight of the masked soilVAE (and
+  [`build_soilVAE()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/build_soilVAE.md))
+  never followed its annealing schedule. `Sampling` read it as a Python
+  float, which is frozen into the compiled training step at its first
+  trace, so the weight stayed at 1/20 of its target (2.5e-5 instead of
+  5e-4) for the whole training. It is now a backend variable assigned by
+  `KLAnnealingCallback`. Masked soilVAE models need retraining. PCA-VAE
+  models are not affected (soilVAE uses a fixed KL weight).
+
+### Masked soilVAE on the same split as Cubist and PCA-VAE
+
+- [`train_maskedVAE()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_maskedVAE.md)
+  now uses the same 80/20 grouped split (seed 42) as
+  [`train_cubist_pca()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_cubist_pca.md)
+  and
+  [`train_pca_vae()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_pca_vae.md):
+  same test rows, and it trains on 80% of the samples instead of 60%.
+  The 20% calibration share it had was used only for the residual
+  quantiles; those now come from one half of the test rows (seed 44),
+  and the other half reports their coverage (`test_coverage_90`,
+  `test_coverage_95`), as for the other families.
+
+### Every family can be published
+
+- Four KSSL families, `KSSL_VisNIR_Cubist`, `KSSL_MIR_Cubist`,
+  `KSSL_VisNIR_PCAVAE` and `KSSL_MIR_PCAVAE`: the OSSL pipelines trained
+  on the KSSL rows only (Safanelli et al. 2025, “kssl” models).
+  `Rscript train_ossl.R KSSL_MIR_Cubist` trains one directly.
+- [`download_ossl_models()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/download_ossl_models.md)
+  knows all twelve published families (`download_ossl_models("all")`);
+  the default is unchanged.
+- `upload_models.R` packages every family, takes `--model-dir`, and
+  splits a family above 90 MB into self-contained parts
+  (`<family>_models.part<k>.zip`, files of one property never split),
+  since GitHub refuses files over 100 MB. Every part passes the
+  allowlist and the release audit; if one fails, the whole family is
+  withheld.
+  [`download_ossl_models()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/download_ossl_models.md)
+  reassembles the parts.
+
+### Closer to the OSSL models (Safanelli 2025)
+
+- `OSSL_VisNIR_Cubist` and `OSSL_VisNIR_PCAVAE` now use reflectance
+  400–2500 nm with SNV, as the OSSL model code does, instead of
+  absorbance 350–2500 nm. Models trained before this change need
+  retraining.
+- `train_ossl.R --pca-fit library --pca-scale` fits the PCA, as the OSSL
+  code does, on every spectrum of the sensor library except the test
+  fold, with standardised bands. CV10 also reports pooled out-of-fold
+  metrics (cor², the paper’s metric); predictions are aggregated in
+  memory and never saved.
+- NeoSpectra soils are joined to the OSSL lab data through the official
+  XS/XN scan id, as in the OSSL code (1976 of 2106 soils).
+- With both changes the VisNIR Cubist reaches the paper within 0.01 cor²
+  on the seven properties tested (clay, sand, oc, pH, CEC, CaCO3, K).
+- Fix: the PCA reconstruction (Q-statistic) now undoes band scaling.
+- PCA-VAE:
+  [`predict_applicability()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_applicability.md)
+  adds `ensemble_sd`, `sd_threshold` and `confident`, a low-confidence
+  flag where the ensemble members disagree (above the 95th percentile of
+  their spread on the calibration half, stored as `sd_ucl` in the
+  metrics file). On NeoSpectra ec and extractable Na a few such samples
+  dominate the original-scale error (R² −1.2 on the test split; 0.31
+  without the flagged 5%). Clamping to the training range does not help:
+  the bad predictions are inside it. PCA-VAE models need retraining to
+  get the threshold; older ones return `confident = NA`.
+
+### PCA-VAE families: the Cubist pipeline with a soilVAE ensemble
+
+- New families `OSSL_VisNIR_PCAVAE` and `OSSL_MIR_PCAVAE`
+  ([`train_pca_vae()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_pca_vae.md),
+  [`load_pca_vae()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/load_pca_vae.md)).
+  They take exactly the Cubist families’ input (SNV spectra, the same
+  120 principal components, the same 80/20 split) and replace only
+  Cubist, with the mean of five supervised VAEs from the soilVAE package
+  (\>= 0.2.0, in Suggests). On the held-out test set they are more
+  accurate than Cubist in 6 of the 8 benchmark cases (R² +0.04 to +0.05
+  for pH and clay) and tie on MIR organic carbon and nitrogen (see
+  README, Performance).
+- They return normalised conformal prediction intervals whose width
+  follows the spread of the five members, and use the Q-statistic
+  applicability domain of the Cubist family. Random 10-fold CV
+  (`train_ossl.R --cv10`) is supported too.
+- Why it works where the masked soilVAE did not: the PCA input removes
+  most of the noise of 1000+ correlated bands, and averaging five seeds
+  removes most of the run-to-run variation of a single network. The
+  autoSpectra soilVAE trained on the same PCs scored R² 0.82 on VisNIR
+  organic carbon, against 0.95 for the soilVAE package’s model: the
+  latter standardises the target inside the model and reads the
+  prediction from the latent mean.
+
+### Models for your own instrument
+
+- [`train_sensor_model()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_sensor_model.md)
+  builds a family for an instrument from its own labelled spectra, on
+  the OSSL grid within the instrument’s range. With `model = "auto"` it
+  uses Cubist + PCA below 1000 distinct soils and the PCA-VAE from 1000
+  on, following a test on the OSSL NeoSpectra library: the network was
+  the more accurate model with 1613 training soils (organic carbon, R²
+  0.82 vs 0.78 on held-out US soils) but less accurate with 150 or 400,
+  and could fail on African soils. Optional OSSL pretraining with
+  fine-tuning (`pretrain = TRUE`) did not improve on either.
+- [`get_family()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/get_family.md)
+  also finds these families in `model_dir`, so
+  [`predict_soil()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_soil.md),
+  [`predict_applicability()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_applicability.md)
+  and the Shiny app use them like the built-in ones.
+
+## autoSpectra 0.4.0 (2026-11-04)
+
+Pre-trained models:
+[10.5281/zenodo.23950129](https://doi.org/10.5281/zenodo.23950129),
+installed by
+[`download_ossl_models()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/download_ossl_models.md).
 
 Redesign around the methodology of Safanelli et al. (2025), a correction
 that roughly doubles VisNIR accuracy, and a set of safeguards that stop
 OSSL training data from being redistributed inside published model
 archives.
+
+### Audit fixes (November 2026)
+
+An independent audit checked the paper comparison, the numerical code
+and the reproducibility of the published results. The published
+single-split metrics reproduced exactly, but several things users
+actually receive were wrong. All models were retrained after these
+fixes.
+
+- **One preprocessing path.**
+  [`prepare_model_input()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/prepare_model_input.md)
+  is the single call used by training and by
+  [`predict_soil()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_soil.md)/[`predict_applicability()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_applicability.md).
+  Uncovered bands stay `NA` through every step and are zero-filled at
+  the end.
+- **No more absorbance spike.** Zero-filling before `ABSORBANCE` turned
+  each missing VisNIR band into −log(1e-6) = 13.8. It touched 63% of
+  VisNIR training rows (LUCAS starts at 400 nm) and broke prediction for
+  any instrument starting above 350 nm (R² 0.96 → −1.15 on the same
+  spectra cropped at 400 nm). Fixing it moved VisNIR `n.tot` under
+  leave-one-dataset-out from R² −4.34 to +0.47.
+- **Savitzky–Golay now runs.** Its arguments reached `prospectr` in the
+  wrong order and the error was swallowed. It is now implemented in the
+  package, handles missing bands, and matches `prospectr` to 1e-14.
+- **The masked soilVAE trains on what it predicts.**
+  [`spectral_dropout()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/spectral_dropout.md)
+  zeroed bands of an already-normalised spectrum; each simulated copy
+  now goes through
+  [`prepare_model_input()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/prepare_model_input.md)
+  under its own coverage. Its accuracy now holds across instrument
+  ranges (VisNIR `oc`: R² 0.84–0.87 from 350 to 1350 nm, against −0.21
+  from 1000 nm before). Metrics files record the score per simulated
+  range.
+- **soilVAE training.** Early stopping validated on augmented copies of
+  fitted samples, and then watched the total loss, whose KL term rises
+  by design during warm-up; it now watches the prediction loss on
+  separate samples. Inference no longer samples the latent space, so
+  predictions are deterministic.
+- **Applicability domain.** JSON was written at 4 decimals, storing the
+  VisNIR Q limit (~1e-5) as 0 and flagging every spectrum. The
+  Jackson–Mudholkar limit also flagged 11–40% of training spectra at a
+  nominal 1%; limits are now the empirical training percentiles (99% Q
+  for Cubist, 95% latent Mahalanobis for soilVAE). About 1% of held-out
+  spectra are flagged.
+- **Prediction intervals.** Calibrated on held-out samples predicted by
+  the final model; 68% intervals cover 67–69% of held-out samples
+  (72–79% before). `predict_soil(confidence =)` now works from 0.50 to
+  0.99 (it silently returned 68% intervals).
+- **Units.** Exchangeable Ca, K, Mg, Na and Al were labelled mg/kg but
+  read from cmolc/kg columns. Every property is now pinned to an exact
+  OSSL column.
+- **Splits.** LUCAS revisits of the same point (2009/2015) are kept on
+  one side of every split and fold. Physically impossible lab values are
+  dropped and predictions are clamped to the physical range.
+- **Comparison with Safanelli et al. (2025).** The README compared our
+  random split with the paper’s Tables 4/5, which are an external
+  ring-trial test, and misquoted two nitrogen values. The like-for-like
+  reference is the paper’s S2 Table (10-fold CV); under that protocol
+  the Cubist family reproduces the paper within 0.01–0.02 R². Some
+  earlier statements in this file, such as VisNIR `oc` “above the
+  Safanelli baseline of 0.78”, made that wrong comparison.
+- **Citations.** The OSSL citation used a DOI that does not exist
+  (10.5194/essd-15-3829-2023). It now cites the PLOS ONE 2025 paper and
+  the OSSL v1.2 dataset (<doi:10.5281/zenodo.7599269>).
+- `prospectr` moved from Imports to Suggests.
+- Model metrics files no longer carry per-band training ranges
+  (`feat_range`, the minimum and maximum of each band over the training
+  spectra). Nothing read them, and each value was one training sample’s
+  extreme; published files now hold metrics and aggregate model
+  statistics only.
+  [`save_metrics_json()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/save_metrics_json.md)
+  lost its `feat_range` argument.
 
 ### Half the training rows had no spectra (fixed)
 
@@ -42,8 +424,7 @@ evidence that VisNIR carries no clay signal).
 now runs before the zero-fill. Partial coverage is still kept, since
 that is exactly what the masked soilVAE exists to handle; only rows with
 no coverage at all are dropped. VisNIR oc went from R² 0.459 to
-**0.850** (RMSE 8.478 → 4.824, CCC 0.601 → 0.906), above the Safanelli
-baseline of 0.78 / 5.27 / 0.82.
+**0.850** (RMSE 8.478 → 4.824, CCC 0.601 → 0.906).
 
 Any model or Zenodo archive built before this fix is invalid and must be
 regenerated.

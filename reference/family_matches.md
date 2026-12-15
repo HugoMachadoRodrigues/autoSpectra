@@ -25,3 +25,10 @@ family_matches(fam, sensor_type, moisture = "agnostic")
 ## Value
 
 Logical
+
+## Examples
+
+``` r
+family_matches(get_family("OSSL_MIR_Cubist"), "mir")
+#> [1] TRUE
+```

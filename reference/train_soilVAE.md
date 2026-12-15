@@ -10,7 +10,7 @@ train_soilVAE(
   y,
   family_id,
   prop,
-  out_dir = "models",
+  out_dir = .default_model_dir(),
   epochs = 100L,
   batch_size = 64L,
   val_split = 0.15,
@@ -19,7 +19,8 @@ train_soilVAE(
   latent_dim = 32L,
   kl_beta = 5e-04,
   kl_warmup_epochs = 30L,
-  min_n = 50L
+  min_n = 50L,
+  groups = NULL
 )
 ```
 
@@ -43,7 +44,8 @@ train_soilVAE(
 
 - out_dir:
 
-  Root output directory (default "models")
+  Root output directory (default: see
+  [`default_model_dir`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md))
 
 - epochs:
 
@@ -80,6 +82,11 @@ train_soilVAE(
 - min_n:
 
   Minimum samples to attempt training (default 50)
+
+- groups:
+
+  Optional group label per row; rows sharing one stay in the same
+  train/calibration/test set
 
 ## Value
 

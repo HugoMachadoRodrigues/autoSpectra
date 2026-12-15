@@ -27,3 +27,11 @@ stratified_kfold(dataset_col, k = 10L, seed = 42L)
 ## Value
 
 List of length k of integer test-index vectors
+
+## Examples
+
+``` r
+folds <- stratified_kfold(rep(c("A", "B"), each = 10), k = 5)
+lengths(folds)
+#> [1] 10 10  0  0  0
+```

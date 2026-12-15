@@ -12,7 +12,8 @@ speed. We mirror that with `inner_subset_n = 2000`.
   committees_grid = .CUBIST_COMMITTEE_GRID,
   k_inner = 5L,
   inner_subset_n = 2000L,
-  seed = 42L
+  seed = 42L,
+  groups = NULL
 )
 ```
 
@@ -41,6 +42,11 @@ speed. We mirror that with `inner_subset_n = 2000`.
 - seed:
 
   RNG seed
+
+- groups:
+
+  Optional group label per row of `T_scores`; rows sharing one are kept
+  in the same inner fold
 
 ## Value
 

@@ -5,7 +5,7 @@ Load a saved soilVAE model and its scaler
 ## Usage
 
 ``` r
-load_soilVAE(family_id, prop, model_dir = "models")
+load_soilVAE(family_id, prop, model_dir = .default_model_dir())
 ```
 
 ## Arguments
@@ -20,7 +20,8 @@ load_soilVAE(family_id, prop, model_dir = "models")
 
 - model_dir:
 
-  Root model directory (default "models")
+  Root model directory (default: see
+  [`default_model_dir`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md))
 
 ## Value
 

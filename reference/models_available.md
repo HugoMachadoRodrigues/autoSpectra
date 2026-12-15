@@ -7,8 +7,8 @@ Counts both `.keras` (VAE), `.h5` (legacy VAE), and `_cubist.rds`
 
 ``` r
 models_available(
-  family_id = c("OSSL_VisNIR", "OSSL_MIR", "OSSL_VisNIR_Cubist", "OSSL_MIR_Cubist"),
-  model_dir = getOption("autoSpectra.model_dir", "models")
+  family_id = .PUBLISHED_FAMILIES,
+  model_dir = .default_model_dir()
 )
 ```
 
@@ -24,4 +24,12 @@ models_available(
 
 ## Value
 
-Named logical vector: `TRUE` if \>= 5 model artefacts found
+Named logical vector: `TRUE` if at least one trained model is found
+
+## Examples
+
+``` r
+models_available("OSSL_VisNIR_Cubist", model_dir = tempdir())
+#> OSSL_VisNIR_Cubist 
+#>              FALSE 
+```

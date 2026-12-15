@@ -10,4 +10,11 @@ list_cached_models()
 
 ## Value
 
-Character vector of cache keys (`"family_id/prop"`)
+Character vector of cache keys (`"<model_dir>::family_id/prop"`)
+
+## Examples
+
+``` r
+list_cached_models()
+#> character(0)
+```

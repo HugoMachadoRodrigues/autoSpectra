@@ -1,14 +1,20 @@
-# Train soilVAE models for all properties of one model family using OSSL data
+# Train models for all properties of one model family using OSSL data
 
-Dispatches to `train_soilVAE` or `train_maskedVAE` depending on the
-family's `algorithm` field.
+Dispatches to
+[`train_maskedVAE()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_maskedVAE.md),
+[`train_cubist_pca()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_cubist_pca.md)
+or
+[`train_soilVAE()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_soilVAE.md)
+depending on the family's `algorithm` field, with the same preprocessing
+[`predict_soil()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_soil.md)
+applies.
 
 ## Usage
 
 ``` r
 train_ossl_models(
   family_id,
-  out_dir = "models",
+  out_dir = .default_model_dir(),
   cache_dir = ossl_cache_dir(),
   properties = NULL,
   download_if_missing = TRUE,
@@ -24,7 +30,8 @@ train_ossl_models(
 
 - out_dir:
 
-  Output root (default "models")
+  Output root (default `.default_model_dir()`, see
+  [`default_model_dir`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md))
 
 - cache_dir:
 

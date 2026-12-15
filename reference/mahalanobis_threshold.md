@@ -21,3 +21,10 @@ mahalanobis_threshold(df, alpha = 0.05)
 ## Value
 
 Numeric scalar threshold
+
+## Examples
+
+``` r
+mahalanobis_threshold(df = 32)
+#> [1] 46.19426
+```
