@@ -6,6 +6,9 @@
 \usage{
 .custom_family(id, model_dir)
 }
+\value{
+The family description (a list, as in \code{model_registry}) read from \code{family.rds}, or \code{NULL} when the file does not exist.
+}
 \description{
 Families made by \code{train_sensor_model()} are not in
 \code{model_registry}; their description is stored in

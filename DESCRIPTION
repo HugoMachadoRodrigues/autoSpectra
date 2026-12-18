@@ -1,6 +1,6 @@
 Package: autoSpectra
 Title: Soil Spectral Modeling, Visualization and Prediction
-Version: 0.5.1
+Version: 0.5.2
 Authors@R: person(given = "Hugo",
     family = "Rodrigues",
     role = c("aut", "cre"),

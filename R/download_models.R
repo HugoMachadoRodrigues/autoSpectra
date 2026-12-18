@@ -8,9 +8,9 @@
 #
 # Usage:
 #   library(autoSpectra)
-#   download_ossl_models()                         # default families
-#   download_ossl_models("OSSL_MIR_PCAVAE")        # one family
-#   download_ossl_models("all")                    # every published family
+#   download_ossl_models(model_dir = default_model_dir())   # default families
+#   download_ossl_models("OSSL_MIR_PCAVAE", default_model_dir())  # one family
+#   download_ossl_models("all", default_model_dir())        # every family
 #   download_ossl_models(model_dir = "~/mymodels")
 
 # Zenodo record that hosts the pre-trained model zips. Use the CONCEPT record
@@ -275,8 +275,10 @@
 #'   rows only), or \code{"all"}. Default: the full-coverage VisNIR and MIR
 #'   PCA-VAE and Cubist families. PCA-VAE families need the
 #'   \pkg{soilVAE} package to predict.
-#' @param model_dir Local directory where models are stored.
-#'   Default: \code{.default_model_dir()}.
+#' @param model_dir Directory where the models are written. There is no
+#'   default: pass \code{default_model_dir()} to keep them where
+#'   \code{predict_soil()} looks for them, or another directory (then pass the
+#'   same \code{model_dir} when predicting).
 #' @param zenodo_record Zenodo record ID (string); a concept ID resolves to
 #'   its latest version. Normally left at default.
 #' @param overwrite Logical. If \code{TRUE}, re-download even if models are
@@ -284,13 +286,16 @@
 #' @param timeout_sec Download timeout in seconds (default 3600 = 1 h).
 #' @return Invisible character vector of directories written.
 #' @examples
-#' \dontrun{
-#' # Downloads about 30 MB per family to default_model_dir()
-#' download_ossl_models("OSSL_VisNIR_Cubist")
+#' \donttest{
+#' # Downloads about 30 MB; a temporary directory keeps the example tidy.
+#' # For regular use pass model_dir = default_model_dir().
+#' d <- file.path(tempdir(), "autoSpectra-models")
+#' download_ossl_models("OSSL_VisNIR_Cubist", model_dir = d)
+#' models_available("OSSL_VisNIR_Cubist", model_dir = d)
 #' }
 #' @export
 download_ossl_models <- function(family_id   = .DEFAULT_DOWNLOAD,
-                                 model_dir   = .default_model_dir(),
+                                 model_dir,
                                  zenodo_record = .MODELS_ZENODO_RECORD,
                                  overwrite   = FALSE,
                                  timeout_sec = 3600L) {

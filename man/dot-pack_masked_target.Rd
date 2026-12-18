@@ -6,6 +6,9 @@
 \usage{
 .pack_masked_target(spec, mask)
 }
+\value{
+A numeric matrix with the same number of rows as \code{spec} and twice its columns: the target spectrum followed by its mask.
+}
 \description{
 Pack the target spectrum and its mask side by side for the masked-MSE reconstruction target
 }

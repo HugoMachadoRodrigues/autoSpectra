@@ -9,7 +9,7 @@ train_soilVAE(
   y,
   family_id,
   prop,
-  out_dir = .default_model_dir(),
+  out_dir,
   epochs = 100L,
   batch_size = 64L,
   val_split = 0.15,
@@ -31,7 +31,10 @@ train_soilVAE(
 
 \item{prop}{Soil property name (used for output filenames)}
 
-\item{out_dir}{Root output directory (default: see \code{\link{default_model_dir}})}
+\item{out_dir}{Directory where the trained model files are written. There is
+no default: pass \code{tempdir()} for a trial run, or
+\code{default_model_dir()} to keep the models where \code{predict_soil()}
+looks for them.}
 
 \item{epochs}{Max epochs (default 80)}
 

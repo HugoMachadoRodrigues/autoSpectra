@@ -1,4 +1,31 @@
-# autoSpectra (development version)
+# autoSpectra 0.5.2
+
+## Breaking changes (CRAN policy on writing files)
+
+* Functions that write files no longer have a default directory, so nothing is
+  written to the user's file space unless a directory is given:
+  `download_ossl_models(model_dir = )`, `ossl_download(cache_dir = )`,
+  `ossl_download_file(cache_dir = )`, and `out_dir` of `train_cubist_pca()`,
+  `train_pca_vae()`, `train_soilVAE()`, `train_maskedVAE()`,
+  `train_sensor_model()` and `train_ossl_models()`. Pass
+  `default_model_dir()` or `ossl_cache_dir()` to keep the previous locations,
+  which the reading functions still use by default.
+* `ossl_prepare()`, `neospectra_prepare()`, `train_ossl_models()` and
+  `train_sensor_model()` no longer download missing OSSL files unless
+  `download_if_missing = TRUE`.
+
+## Documentation
+
+* Every exported object and function documents its return value, including
+  `model_registry`, `ossl_l1_properties`, `ossl_l1_log_transform`,
+  `ossl_l1_labels`, `ossl_visnir_instruments` and `ossl_mir_instruments`.
+* The examples of `download_ossl_models()` and `predict_soil()` now run (in
+  `\donttest{}`), downloading the Cubist models into `tempdir()`.
+* Messages that pointed to `ossl_download('mir')` now give the correct call,
+  `ossl_download_file('mir', cache_dir = ossl_cache_dir())`.
+
+## Other changes
+
 
 * `cv_train_property()` now records, for every fold, the labelled samples
   available to the regression (`n_train`) next to the spectra the PCA was

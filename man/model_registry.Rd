@@ -9,6 +9,17 @@ A named list of model family definitions.
 \usage{
 model_registry
 }
+\value{
+A named list with one element per model family, named by family
+identifier. Each element is a list with the fields \code{id},
+\code{label}, \code{sensor_type} (\code{"visnir"} or \code{"mir"}),
+\code{algorithm} (\code{"cubist_pca"}, \code{"pca_vae"} or
+\code{"vae_masked"}), \code{wavegrid} (the spectral grid the model
+expects), \code{preprocess} (the preprocessing steps),
+\code{properties} (the soil properties it predicts), \code{instruments}
+and the source, OSSL version and citation of the training data. It is an
+object, not a function, so it takes no arguments.
+}
 \description{
 Four model families trained on the full OSSL v1.2 corpus.
 Two model types per spectral domain:

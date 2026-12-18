@@ -9,7 +9,7 @@ train_cubist_pca(
   y,
   family_id,
   prop,
-  out_dir = .default_model_dir(),
+  out_dir,
   n_components = 120L,
   committees_grid = .CUBIST_COMMITTEE_GRID,
   k_inner = 5L,
@@ -30,7 +30,10 @@ train_cubist_pca(
 
 \item{prop}{Soil property name}
 
-\item{out_dir}{Output root (default \code{.default_model_dir()}, see \code{\link{default_model_dir}})}
+\item{out_dir}{Directory where the trained model files are written. There is
+no default: pass \code{tempdir()} for a trial run, or
+\code{default_model_dir()} to keep the models where \code{predict_soil()}
+looks for them.}
 
 \item{n_components}{PCA components (default 120)}
 

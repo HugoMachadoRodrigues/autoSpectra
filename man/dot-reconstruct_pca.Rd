@@ -6,6 +6,9 @@
 \usage{
 .reconstruct_pca(pca, scores)
 }
+\value{
+A numeric matrix of reconstructed spectra, one row per row of \code{scores} and one column per band of the original input.
+}
 \description{
 Reconstruct spectra from the first n PC scores (for Q-statistic)
 }

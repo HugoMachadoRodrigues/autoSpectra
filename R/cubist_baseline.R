@@ -131,6 +131,7 @@
 #' @param y Response
 #' @param mdl Fitted Cubist model
 #' @param ... Passed to \code{Cubist::cubist()}
+#' @return \code{.cubist_fit()} returns a fitted model of class \code{cubist}; \code{.cubist_predict()} returns a numeric vector with one prediction per row of \code{newdata}.
 #' @keywords internal
 .cubist_fit <- function(x, y, ...) {
   x <- as.matrix(x)
@@ -166,6 +167,7 @@
 }
 
 #' Reconstruct spectra from the first n PC scores (for Q-statistic)
+#' @return A numeric matrix of reconstructed spectra, one row per row of \code{scores} and one column per band of the original input.
 #' @keywords internal
 .reconstruct_pca <- function(pca, scores) {
   X_hat <- scores %*% t(pca$rotation)
@@ -270,7 +272,10 @@
 #' @param y Numeric target vector
 #' @param family_id Family ID (e.g. "OSSL_VisNIR_Cubist")
 #' @param prop Soil property name
-#' @param out_dir Output root (default \code{.default_model_dir()}, see \code{\link{default_model_dir}})
+#' @param out_dir Directory where the trained model files are written. There is
+#'   no default: pass \code{tempdir()} for a trial run, or
+#'   \code{default_model_dir()} to keep the models where \code{predict_soil()}
+#'   looks for them.
 #' @param n_components PCA components (default 120)
 #' @param committees_grid Cubist committee values to tune
 #' @param k_inner Inner-CV folds for tuning (default 5)
@@ -287,7 +292,7 @@
 #' @return Invisible TRUE on success, NULL on skip
 #' @export
 train_cubist_pca <- function(X, y, family_id, prop,
-                             out_dir          = .default_model_dir(),
+                             out_dir,
                              n_components     = 120L,
                              committees_grid  = .CUBIST_COMMITTEE_GRID,
                              k_inner          = 5L,

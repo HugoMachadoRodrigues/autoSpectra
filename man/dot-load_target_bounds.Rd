@@ -6,6 +6,9 @@
 \usage{
 .load_target_bounds(family_id, prop, model_dir)
 }
+\value{
+A list with numeric elements \code{lo} and \code{hi} (the calibration range of the target), or \code{NULL} when the model has no stored range.
+}
 \description{
 Models trained before the bounded back-transform have no stored range; they
 return NULL and fall back to the old unbounded behaviour rather than failing.

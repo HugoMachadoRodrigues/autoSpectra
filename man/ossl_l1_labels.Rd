@@ -9,6 +9,9 @@ A named character vector (property code to label).
 \usage{
 ossl_l1_labels
 }
+\value{
+A named character vector: names are OSSL property codes and values are readable labels with units, used in plots and tables.
+}
 \description{
 Fancy display labels for OSSL L1 properties
 }

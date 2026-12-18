@@ -6,6 +6,9 @@
 \usage{
 .audit_one_file(path, rel, max_dim = .AUDIT_MAX_DIM)
 }
+\value{
+A character vector of findings, one string per problem found in the file (prefixed with \code{rel}); \code{character(0)} when the file passes.
+}
 \description{
 Audit one extracted artefact file
 }

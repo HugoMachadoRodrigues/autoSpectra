@@ -9,6 +9,9 @@ A character vector of property codes.
 \usage{
 ossl_l1_log_transform
 }
+\value{
+A character vector with the subset of \code{ossl_l1_properties} that are modelled on the \code{log1p} scale and back-transformed with \code{expm1} after prediction.
+}
 \description{
 Per Safanelli et al. 2025 (Methods, p.10): "Except for clay, silt, sand,
 pH H2O, and pH CaCl2, all other soil properties were natural-log

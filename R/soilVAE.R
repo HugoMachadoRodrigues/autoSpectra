@@ -27,6 +27,7 @@
 #' Defines the Sampling layer, KL annealing callback, and a masked-MSE
 #' reconstruction loss in Python via reticulate.
 #'
+#' @return Invisible \code{NULL}; called for its side effect of defining the Python classes once per session.
 #' @keywords internal
 .init_vae_python <- function() {
   if (isTRUE(.vae_env$initialized)) return(invisible(NULL))
@@ -289,6 +290,7 @@ build_maskedVAE <- function(d_spec,
 # ---- Internal helpers ----------------------------------------------------
 
 #' Pack the spectrum and its coverage mask side by side into a single 2*d-wide matrix for masked-VAE input
+#' @return A numeric matrix with the same number of rows as \code{spec} and twice its columns: the spectrum followed by its mask.
 #' @keywords internal
 .pack_masked_input <- function(spec, mask) {
   if (!identical(dim(spec), dim(mask)))
@@ -297,12 +299,14 @@ build_maskedVAE <- function(d_spec,
 }
 
 #' Pack the target spectrum and its mask side by side for the masked-MSE reconstruction target
+#' @return A numeric matrix with the same number of rows as \code{spec} and twice its columns: the target spectrum followed by its mask.
 #' @keywords internal
 .pack_masked_target <- function(spec, mask) {
   cbind(spec, mask)
 }
 
 #' Extract the prediction head's output as a numeric vector
+#' @return A numeric vector with one prediction per row of \code{X}, taken from the model's prediction head.
 #' @keywords internal
 .extract_prediction <- function(mdl, X) {
   raw <- predict(mdl, as.matrix(X), verbose = 0)
@@ -323,7 +327,10 @@ build_maskedVAE <- function(d_spec,
 #' @param y Numeric vector of target values (length == nrow(X))
 #' @param family_id Family ID (e.g. "OSSL_VisNIR_Cubist" - not used for VAE)
 #' @param prop Soil property name (used for output filenames)
-#' @param out_dir Root output directory (default: see \code{\link{default_model_dir}})
+#' @param out_dir Directory where the trained model files are written. There is
+#'   no default: pass \code{tempdir()} for a trial run, or
+#'   \code{default_model_dir()} to keep the models where \code{predict_soil()}
+#'   looks for them.
 #' @param epochs Max epochs (default 80)
 #' @param batch_size Mini-batch size (default 32)
 #' @param val_split Validation fraction (default 0.2)
@@ -338,7 +345,7 @@ build_maskedVAE <- function(d_spec,
 #' @return Invisible TRUE on success, NULL if skipped
 #' @export
 train_soilVAE <- function(X, y, family_id, prop,
-                          out_dir          = .default_model_dir(),
+                          out_dir,
                           epochs           = 100L,
                           batch_size       = 64L,
                           val_split        = 0.15,
@@ -448,7 +455,10 @@ train_soilVAE <- function(X, y, family_id, prop,
 #' @param prop Soil property name
 #' @param wavegrid Numeric vector of wavelength positions (length == ncol(X))
 #' @param sensor_type "visnir" or "mir" (controls augmentation ranges)
-#' @param out_dir Output root (default \code{.default_model_dir()}, see \code{\link{default_model_dir}})
+#' @param out_dir Directory where the trained model files are written. There is
+#'   no default: pass \code{tempdir()} for a trial run, or
+#'   \code{default_model_dir()} to keep the models where \code{predict_soil()}
+#'   looks for them.
 #' @param epochs Max epochs
 #' @param batch_size Mini-batch size
 #' @param val_split Fraction of training samples held out for early stopping.
@@ -469,7 +479,7 @@ train_soilVAE <- function(X, y, family_id, prop,
 #' @return Invisible TRUE on success, NULL on skip
 #' @export
 train_maskedVAE <- function(X, y, family_id, prop, wavegrid, sensor_type,
-                            out_dir          = .default_model_dir(),
+                            out_dir,
                             epochs           = 100L,
                             batch_size       = 64L,
                             val_split        = 0.15,
@@ -656,18 +666,22 @@ train_maskedVAE <- function(X, y, family_id, prop, wavegrid, sensor_type,
 #' with the same preprocessing \code{predict_soil()} applies.
 #'
 #' @param family_id Family ID from \code{model_registry}
-#' @param out_dir Output root (default \code{.default_model_dir()}, see \code{\link{default_model_dir}})
+#' @param out_dir Directory where the trained model files are written. There is
+#'   no default: pass \code{tempdir()} for a trial run, or
+#'   \code{default_model_dir()} to keep the models where \code{predict_soil()}
+#'   looks for them.
 #' @param cache_dir OSSL cache directory
 #' @param properties Properties to train (default: all in family)
-#' @param download_if_missing Auto-download OSSL data if missing
+#' @param download_if_missing Download missing OSSL files into \code{cache_dir}
+#'   (default \code{FALSE}: nothing is written unless asked)
 #' @param ... Extra args passed to the per-property trainer
 #' @return Invisible named list of per-property results
 #' @export
 train_ossl_models <- function(family_id,
-                              out_dir              = .default_model_dir(),
+                              out_dir,
                               cache_dir            = ossl_cache_dir(),
                               properties           = NULL,
-                              download_if_missing  = TRUE,
+                              download_if_missing  = FALSE,
                               ...) {
   fam <- get_family(family_id)
   if (fam$source != "ossl")

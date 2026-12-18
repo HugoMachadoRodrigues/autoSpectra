@@ -9,6 +9,9 @@ A character vector of property codes.
 \usage{
 ossl_l1_properties
 }
+\value{
+A character vector of OSSL Level-1 property codes (for example \code{"oc"} for organic carbon), one per soil property the models can predict.
+}
 \description{
 The 42 properties modelled by Safanelli et al. (2025, Table 2 and S2 Table)
 plus \code{s.ext}. Where OSSL holds the same element by two lab methods,

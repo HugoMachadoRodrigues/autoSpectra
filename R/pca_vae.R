@@ -82,7 +82,7 @@
 #' @return Invisible \code{TRUE}, or \code{NULL} when skipped
 #' @export
 train_pca_vae <- function(X, y, family_id, prop,
-                          out_dir      = .default_model_dir(),
+                          out_dir,
                           n_components = 120L,
                           n_seeds      = 5L,
                           hidden_enc   = c(256L, 128L),

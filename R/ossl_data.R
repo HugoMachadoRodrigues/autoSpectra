@@ -77,14 +77,16 @@ ossl_cache_dir <- function() {
 #'
 #' @param component One of "visnir", "mir", "soillab", or the NeoSpectra
 #'   library files "neospectra_nir", "neospectra_soillab", "neospectra_soilsite"
-#' @param cache_dir Local directory for caching (default: ossl_cache_dir())
+#' @param cache_dir Directory where the file is written. There is no default:
+#'   pass \code{ossl_cache_dir()} to use the package's cache, which the other
+#'   OSSL functions read by default.
 #' @param force Re-download even if a valid file already exists
 #' @return Invisible path to the downloaded file
 #' @export
 ossl_download_file <- function(component = c("visnir", "mir", "soillab",
                                              "neospectra_nir", "neospectra_soillab",
                                              "neospectra_soilsite"),
-                               cache_dir = ossl_cache_dir(),
+                               cache_dir,
                                force = FALSE) {
   component <- match.arg(component)
   fname <- .ossl_files[[component]]
@@ -125,12 +127,14 @@ ossl_download_file <- function(component = c("visnir", "mir", "soillab",
 
 #' Download all three OSSL components (VisNIR, MIR, soillab)
 #'
-#' @param cache_dir Local directory for caching
+#' @param cache_dir Directory where the files are written. There is no default:
+#'   pass \code{ossl_cache_dir()} to use the package's cache, which the other
+#'   OSSL functions read by default.
 #' @param force Re-download even if files already exist
 #' @param components Which components to download (default: all three)
 #' @return Invisible named list of file paths
 #' @export
-ossl_download <- function(cache_dir = ossl_cache_dir(),
+ossl_download <- function(cache_dir,
                           force = FALSE,
                           components = c("visnir", "mir", "soillab")) {
   paths <- lapply(components, ossl_download_file,
@@ -255,7 +259,8 @@ ossl_load_raw <- function(component = c("visnir", "mir", "soillab"),
   component <- match.arg(component)
   path <- file.path(cache_dir, .ossl_files[[component]])
   if (!file.exists(path)) {
-    stop("File not found: ", path, "\nRun ossl_download('", component, "') first.")
+    stop("File not found: ", path, "\nRun ossl_download_file('", component,
+         "', cache_dir = ossl_cache_dir()) first.")
   }
   # fread() reads .gz files through R.utils; without it the user gets a
   # data.table error that does not say what to install.
@@ -371,13 +376,14 @@ ossl_join <- function(spectra_mat, soillab_df,
 #'   library, see \code{neospectra_prepare()})
 #' @param cache_dir Cache directory
 #' @param properties Soil properties to include
-#' @param download_if_missing Automatically download if files are absent
+#' @param download_if_missing Download missing files into \code{cache_dir}
+#'   (default \code{FALSE}: nothing is written unless asked)
 #' @return Data frame with Soil_ID + spectral + soil property columns
 #' @export
 ossl_prepare <- function(sensor_type = c("visnir", "mir", "neospectra"),
                          cache_dir = ossl_cache_dir(),
                          properties = ossl_l1_properties,
-                         download_if_missing = TRUE) {
+                         download_if_missing = FALSE) {
   sensor_type <- match.arg(sensor_type)
   if (sensor_type == "neospectra")
     return(neospectra_prepare(cache_dir, properties, download_if_missing))
@@ -456,7 +462,8 @@ ossl_prepare <- function(sensor_type = c("visnir", "mir", "neospectra"),
 #'
 #' @param cache_dir Cache directory
 #' @param properties Soil properties to include
-#' @param download_if_missing Automatically download if files are absent
+#' @param download_if_missing Download missing files into \code{cache_dir}
+#'   (default \code{FALSE}: nothing is written unless asked)
 #' @param include_africa Keep the African soils (default \code{FALSE})
 #' @return Data frame with \code{Soil_ID} (scan id), spectral columns named by
 #'   wavelength, \code{sample_group}, \code{country},
@@ -464,7 +471,7 @@ ossl_prepare <- function(sensor_type = c("visnir", "mir", "neospectra"),
 #' @export
 neospectra_prepare <- function(cache_dir = ossl_cache_dir(),
                                properties = ossl_l1_properties,
-                               download_if_missing = TRUE,
+                               download_if_missing = FALSE,
                                include_africa = FALSE) {
   comps <- c("neospectra_nir", "neospectra_soillab", "neospectra_soilsite")
   for (cp in comps) {
@@ -520,7 +527,7 @@ neospectra_prepare <- function(cache_dir = ossl_cache_dir(),
                       data.table = FALSE, showProgress = FALSE)
   }))
   if (is.null(ids)) stop("The NeoSpectra lab join needs the OSSL MIR or VisNIR file: ",
-                         "run ossl_download('mir').", call. = FALSE)
+                         "run ossl_download_file('mir', cache_dir = ossl_cache_dir()).", call. = FALSE)
   .neospectra_id_from_scan(ids$id.scan_local_c, ids$id.layer_uuid_txt, layer_uuid)
 }
 

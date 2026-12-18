@@ -30,10 +30,20 @@
 #' @return Data frame with \code{Soil_ID}, one column per predicted property,
 #'   and (when \code{with_pi=TRUE}) \code{*_lo}/\code{*_hi} interval columns
 #' @examples
-#' \dontrun{
-#' # Needs the pre-trained models: download_ossl_models()
-#' # 'spectra' is a data frame with Soil_ID and one column per wavelength (nm)
-#' predict_soil(spectra, "OSSL_VisNIR_PCAVAE", with_pi = TRUE)
+#' \donttest{
+#' # Downloads the Cubist models (about 30 MB) into a temporary directory
+#' d <- file.path(tempdir(), "autoSpectra-models")
+#' download_ossl_models("OSSL_VisNIR_Cubist", model_dir = d)
+#'
+#' # One made-up reflectance spectrum, 400-2500 nm every 2 nm, for illustration;
+#' # real input has one row per sample and one column per wavelength (nm)
+#' wl   <- seq(400, 2500, by = 2)
+#' refl <- 0.10 + 0.30 * (wl - 400) / 2100 - 0.05 * exp(-((wl - 1900) / 40)^2)
+#' spectra <- data.frame(Soil_ID = "S1", t(refl), check.names = FALSE)
+#' names(spectra)[-1] <- wl
+#'
+#' predict_soil(spectra, "OSSL_VisNIR_Cubist", properties = c("oc", "clay.tot"),
+#'              model_dir = d, with_pi = TRUE)
 #' }
 #' @export
 predict_soil <- function(df, family_id,
@@ -112,6 +122,7 @@ predict_soil <- function(df, family_id,
 #' Models trained before the bounded back-transform have no stored range; they
 #' return NULL and fall back to the old unbounded behaviour rather than failing.
 #'
+#' @return A list with numeric elements \code{lo} and \code{hi} (the calibration range of the target), or \code{NULL} when the model has no stored range.
 #' @keywords internal
 .load_target_bounds <- function(family_id, prop, model_dir) {
   fp <- file.path(model_dir, family_id, "models", paste0(prop, "_scaler.rds"))

@@ -6,7 +6,7 @@
 \usage{
 download_ossl_models(
   family_id = .DEFAULT_DOWNLOAD,
-  model_dir = .default_model_dir(),
+  model_dir,
   zenodo_record = .MODELS_ZENODO_RECORD,
   overwrite = FALSE,
   timeout_sec = 3600L
@@ -26,8 +26,10 @@ rows only), or \code{"all"}. Default: the full-coverage VisNIR and MIR
 PCA-VAE and Cubist families. PCA-VAE families need the
 \pkg{soilVAE} package to predict.}
 
-\item{model_dir}{Local directory where models are stored.
-Default: \code{.default_model_dir()}.}
+\item{model_dir}{Directory where the models are written. There is no
+default: pass \code{default_model_dir()} to keep them where
+\code{predict_soil()} looks for them, or another directory (then pass the
+same \code{model_dir} when predicting).}
 
 \item{zenodo_record}{Zenodo record ID (string); a concept ID resolves to
 its latest version. Normally left at default.}
@@ -60,8 +62,11 @@ predict_soil(df, "OSSL_VisNIR_PCAVAE")  # works immediately
 }
 
 \examples{
-\dontrun{
-# Downloads about 30 MB per family to default_model_dir()
-download_ossl_models("OSSL_VisNIR_Cubist")
+\donttest{
+# Downloads about 30 MB; a temporary directory keeps the example tidy.
+# For regular use pass model_dir = default_model_dir().
+d <- file.path(tempdir(), "autoSpectra-models")
+download_ossl_models("OSSL_VisNIR_Cubist", model_dir = d)
+models_available("OSSL_VisNIR_Cubist", model_dir = d)
 }
 }

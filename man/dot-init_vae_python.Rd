@@ -6,6 +6,9 @@
 \usage{
 .init_vae_python()
 }
+\value{
+Invisible \code{NULL}; called for its side effect of defining the Python classes once per session.
+}
 \description{
 Defines the Sampling layer, KL annealing callback, and a masked-MSE
 reconstruction loss in Python via reticulate.
