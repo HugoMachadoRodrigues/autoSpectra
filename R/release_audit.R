@@ -115,6 +115,7 @@
 }
 
 #' Audit one extracted artefact file
+#' @return A character vector of findings, one string per problem found in the file (prefixed with \code{rel}); \code{character(0)} when the file passes.
 #' @keywords internal
 .audit_one_file <- function(path, rel, max_dim = .AUDIT_MAX_DIM) {
   ext <- tolower(tools::file_ext(path))

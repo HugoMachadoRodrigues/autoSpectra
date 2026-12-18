@@ -9,6 +9,9 @@ A character vector of instrument names.
 \usage{
 ossl_visnir_instruments
 }
+\value{
+A character vector with the names of the visible-near-infrared instruments whose scans make up the OSSL v1.2 VisNIR library.
+}
 \description{
 VisNIR instruments contributing to OSSL v1.2
 }

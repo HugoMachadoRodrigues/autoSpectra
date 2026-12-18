@@ -5,13 +5,15 @@
 \title{Download all three OSSL components (VisNIR, MIR, soillab)}
 \usage{
 ossl_download(
-  cache_dir = ossl_cache_dir(),
+  cache_dir,
   force = FALSE,
   components = c("visnir", "mir", "soillab")
 )
 }
 \arguments{
-\item{cache_dir}{Local directory for caching}
+\item{cache_dir}{Directory where the files are written. There is no default:
+pass \code{ossl_cache_dir()} to use the package's cache, which the other
+OSSL functions read by default.}
 
 \item{force}{Re-download even if files already exist}
 

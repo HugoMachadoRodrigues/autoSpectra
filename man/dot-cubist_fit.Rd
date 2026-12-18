@@ -18,6 +18,9 @@
 
 \item{mdl}{Fitted Cubist model}
 }
+\value{
+\code{.cubist_fit()} returns a fitted model of class \code{cubist}; \code{.cubist_predict()} returns a numeric vector with one prediction per row of \code{newdata}.
+}
 \description{
 Cubist 1.0 requires named predictor columns in \code{cubist()} and a data
 frame in \code{predict()}; earlier versions also accept both. These wrappers

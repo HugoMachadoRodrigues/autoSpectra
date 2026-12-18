@@ -25,6 +25,7 @@
 #' the Mehlich-3 version carries a \code{.m3} suffix and Bray-1 phosphorus a
 #' \code{.bray} suffix.
 #' @format A character vector of property codes.
+#' @return A character vector of OSSL Level-1 property codes (for example \code{"oc"} for organic carbon), one per soil property the models can predict.
 #' @examples
 #' head(ossl_l1_properties)
 #' @export
@@ -52,6 +53,7 @@ ossl_l1_properties <- c(
 #' transformed (with offset = 1, log1p() R function) to improve the
 #' prediction performance of soil properties with highly skewed distribution."
 #' @format A character vector of property codes.
+#' @return A character vector with the subset of \code{ossl_l1_properties} that are modelled on the \code{log1p} scale and back-transformed with \code{expm1} after prediction.
 #' @examples
 #' "oc" %in% ossl_l1_log_transform
 #' @export
@@ -112,6 +114,7 @@ ossl_l1_log_transform <- setdiff(
 
 #' Fancy display labels for OSSL L1 properties
 #' @format A named character vector (property code to label).
+#' @return A named character vector: names are OSSL property codes and values are readable labels with units, used in plots and tables.
 #' @examples
 #' ossl_l1_labels[["oc"]]
 #' @export
@@ -165,6 +168,7 @@ ossl_l1_labels <- c(
 
 #' VisNIR instruments contributing to OSSL v1.2
 #' @format A character vector of instrument names.
+#' @return A character vector with the names of the visible-near-infrared instruments whose scans make up the OSSL v1.2 VisNIR library.
 #' @examples
 #' ossl_visnir_instruments
 #' @export
@@ -179,6 +183,7 @@ ossl_visnir_instruments <- c(
 
 #' MIR instruments contributing to OSSL v1.2
 #' @format A character vector of instrument names.
+#' @return A character vector with the names of the mid-infrared instruments whose scans make up the OSSL v1.2 MIR library.
 #' @examples
 #' ossl_mir_instruments
 #' @export
@@ -219,6 +224,15 @@ ossl_mir_instruments <- c(
 #'   MIR   : 600-4000 cm-1 at 2 cm-1
 #'
 #' @format A named list of model family definitions.
+#' @return A named list with one element per model family, named by family
+#'   identifier. Each element is a list with the fields \code{id},
+#'   \code{label}, \code{sensor_type} (\code{"visnir"} or \code{"mir"}),
+#'   \code{algorithm} (\code{"cubist_pca"}, \code{"pca_vae"} or
+#'   \code{"vae_masked"}), \code{wavegrid} (the spectral grid the model
+#'   expects), \code{preprocess} (the preprocessing steps),
+#'   \code{properties} (the soil properties it predicts), \code{instruments}
+#'   and the source, OSSL version and citation of the training data. It is an
+#'   object, not a function, so it takes no arguments.
 #' @examples
 #' names(model_registry)
 #' @export

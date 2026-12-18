@@ -6,6 +6,9 @@
 \usage{
 .extract_prediction(mdl, X)
 }
+\value{
+A numeric vector with one prediction per row of \code{X}, taken from the model's prediction head.
+}
 \description{
 Extract the prediction head's output as a numeric vector
 }

@@ -7,7 +7,7 @@
 ossl_download_file(
   component = c("visnir", "mir", "soillab", "neospectra_nir", "neospectra_soillab",
     "neospectra_soilsite"),
-  cache_dir = ossl_cache_dir(),
+  cache_dir,
   force = FALSE
 )
 }
@@ -15,7 +15,9 @@ ossl_download_file(
 \item{component}{One of "visnir", "mir", "soillab", or the NeoSpectra
 library files "neospectra_nir", "neospectra_soillab", "neospectra_soilsite"}
 
-\item{cache_dir}{Local directory for caching (default: ossl_cache_dir())}
+\item{cache_dir}{Directory where the file is written. There is no default:
+pass \code{ossl_cache_dir()} to use the package's cache, which the other
+OSSL functions read by default.}
 
 \item{force}{Re-download even if a valid file already exists}
 }

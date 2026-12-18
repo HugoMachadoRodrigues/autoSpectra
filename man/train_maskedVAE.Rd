@@ -11,7 +11,7 @@ train_maskedVAE(
   prop,
   wavegrid,
   sensor_type,
-  out_dir = .default_model_dir(),
+  out_dir,
   epochs = 100L,
   batch_size = 64L,
   val_split = 0.15,
@@ -41,7 +41,10 @@ not yet preprocessed; uncovered bands \code{NA}}
 
 \item{sensor_type}{"visnir" or "mir" (controls augmentation ranges)}
 
-\item{out_dir}{Output root (default \code{.default_model_dir()}, see \code{\link{default_model_dir}})}
+\item{out_dir}{Directory where the trained model files are written. There is
+no default: pass \code{tempdir()} for a trial run, or
+\code{default_model_dir()} to keep the models where \code{predict_soil()}
+looks for them.}
 
 \item{epochs}{Max epochs}
 

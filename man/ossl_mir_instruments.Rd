@@ -9,6 +9,9 @@ A character vector of instrument names.
 \usage{
 ossl_mir_instruments
 }
+\value{
+A character vector with the names of the mid-infrared instruments whose scans make up the OSSL v1.2 MIR library.
+}
 \description{
 MIR instruments contributing to OSSL v1.2
 }

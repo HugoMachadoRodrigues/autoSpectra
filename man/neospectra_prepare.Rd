@@ -7,7 +7,7 @@
 neospectra_prepare(
   cache_dir = ossl_cache_dir(),
   properties = ossl_l1_properties,
-  download_if_missing = TRUE,
+  download_if_missing = FALSE,
   include_africa = FALSE
 )
 }
@@ -16,7 +16,8 @@ neospectra_prepare(
 
 \item{properties}{Soil properties to include}
 
-\item{download_if_missing}{Automatically download if files are absent}
+\item{download_if_missing}{Download missing files into \code{cache_dir}
+(default \code{FALSE}: nothing is written unless asked)}
 
 \item{include_africa}{Keep the African soils (default \code{FALSE})}
 }

@@ -9,7 +9,7 @@ train_pca_vae(
   y,
   family_id,
   prop,
-  out_dir = .default_model_dir(),
+  out_dir,
   n_components = 120L,
   n_seeds = 5L,
   hidden_enc = c(256L, 128L),
@@ -34,7 +34,10 @@ train_pca_vae(
 
 \item{prop}{Soil property name}
 
-\item{out_dir}{Output root (default \code{.default_model_dir()}, see \code{\link{default_model_dir}})}
+\item{out_dir}{Directory where the trained model files are written. There is
+no default: pass \code{tempdir()} for a trial run, or
+\code{default_model_dir()} to keep the models where \code{predict_soil()}
+looks for them.}
 
 \item{n_components}{PCA components (default 120)}
 

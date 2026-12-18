@@ -6,23 +6,27 @@
 \usage{
 train_ossl_models(
   family_id,
-  out_dir = .default_model_dir(),
+  out_dir,
   cache_dir = ossl_cache_dir(),
   properties = NULL,
-  download_if_missing = TRUE,
+  download_if_missing = FALSE,
   ...
 )
 }
 \arguments{
 \item{family_id}{Family ID from \code{model_registry}}
 
-\item{out_dir}{Output root (default \code{.default_model_dir()}, see \code{\link{default_model_dir}})}
+\item{out_dir}{Directory where the trained model files are written. There is
+no default: pass \code{tempdir()} for a trial run, or
+\code{default_model_dir()} to keep the models where \code{predict_soil()}
+looks for them.}
 
 \item{cache_dir}{OSSL cache directory}
 
 \item{properties}{Properties to train (default: all in family)}
 
-\item{download_if_missing}{Auto-download OSSL data if missing}
+\item{download_if_missing}{Download missing OSSL files into \code{cache_dir}
+(default \code{FALSE}: nothing is written unless asked)}
 
 \item{...}{Extra args passed to the per-property trainer}
 }

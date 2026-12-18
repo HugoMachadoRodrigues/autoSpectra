@@ -23,6 +23,7 @@
 #' Families made by \code{train_sensor_model()} are not in
 #' \code{model_registry}; their description is stored in
 #' \code{<model_dir>/<family_id>/family.rds}.
+#' @return The family description (a list, as in \code{model_registry}) read from \code{family.rds}, or \code{NULL} when the file does not exist.
 #' @keywords internal
 .custom_family <- function(id, model_dir) {
   fp <- file.path(model_dir, id, "family.rds")
@@ -88,7 +89,9 @@
 #' @param pretrain PCA-VAE only: pretrain on OSSL before fine-tuning (default
 #'   \code{FALSE}); needs the OSSL files (downloaded from the official OSSL
 #'   storage if missing and \code{download_if_missing = TRUE})
-#' @param out_dir Root directory for the family's files
+#' @param out_dir Root directory for the family's files. There is no default:
+#'   pass \code{default_model_dir()} to keep the family where
+#'   \code{predict_soil()} looks for models, or \code{tempdir()} for a trial run.
 #' @param n_components,n_seeds PCA size and ensemble size
 #' @param cache_dir,download_if_missing Passed to \code{ossl_prepare()}
 #' @param seed Seed of the train/test split
@@ -99,11 +102,11 @@ train_sensor_model <- function(spectra, y, prop, family_id,
                                groups       = NULL,
                                model        = c("auto", "cubist", "pca_vae"),
                                pretrain     = FALSE,
-                               out_dir      = .default_model_dir(),
+                               out_dir,
                                n_components = 120L,
                                n_seeds      = 5L,
                                cache_dir    = ossl_cache_dir(),
-                               download_if_missing = TRUE,
+                               download_if_missing = FALSE,
                                seed         = 42L) {
   sensor_type <- match.arg(sensor_type)
   model <- match.arg(model)
