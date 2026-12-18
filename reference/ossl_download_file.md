@@ -11,7 +11,7 @@ source into their own local cache.
 ossl_download_file(
   component = c("visnir", "mir", "soillab", "neospectra_nir", "neospectra_soillab",
     "neospectra_soilsite"),
-  cache_dir = ossl_cache_dir(),
+  cache_dir,
   force = FALSE
 )
 ```
@@ -25,7 +25,10 @@ ossl_download_file(
 
 - cache_dir:
 
-  Local directory for caching (default: ossl_cache_dir())
+  Directory where the file is written. There is no default: pass
+  [`ossl_cache_dir()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/ossl_cache_dir.md)
+  to use the package's cache, which the other OSSL functions read by
+  default.
 
 - force:
 

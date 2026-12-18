@@ -17,7 +17,7 @@ Cubist + PCA(120) (Safanelli 2025 replication) - benchmark models
 
     <a class="navbar-brand me-2" href="../index.html">autoSpectra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,6 +74,18 @@ Two model types per spectral domain:</p><ul><li><p>soilVAE (masked; accepts part
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
     <p>A named list of model family definitions.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>A named list with one element per model family, named by family
+identifier. Each element is a list with the fields <code>id</code>,
+<code>label</code>, <code>sensor_type</code> (<code>"visnir"</code> or <code>"mir"</code>),
+<code>algorithm</code> (<code>"cubist_pca"</code>, <code>"pca_vae"</code> or
+<code>"vae_masked"</code>), <code>wavegrid</code> (the spectral grid the model
+expects), <code>preprocess</code> (the preprocessing steps),
+<code>properties</code> (the soil properties it predicts), <code>instruments</code>
+and the source, OSSL version and citation of the training data. It is an
+object, not a function, so it takes no arguments.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

@@ -17,7 +17,7 @@ train_pca_vae(
   y,
   family_id,
   prop,
-  out_dir = .default_model_dir(),
+  out_dir,
   n_components = 120L,
   n_seeds = 5L,
   hidden_enc = c(256L, 128L),
@@ -54,8 +54,13 @@ train_pca_vae(
 
 - out_dir:
 
-  Output root (default `.default_model_dir()`, see
-  [`default_model_dir`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md))
+  Directory where the trained model files are written. There is no
+  default: pass [`tempdir()`](https://rdrr.io/r/base/tempfile.html) for
+  a trial run, or
+  [`default_model_dir()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md)
+  to keep the models where
+  [`predict_soil()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_soil.md)
+  looks for them.
 
 - n_components:
 

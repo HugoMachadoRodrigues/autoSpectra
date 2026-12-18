@@ -31,3 +31,9 @@ versions also accept both. These wrappers name unnamed columns
 - mdl:
 
   Fitted Cubist model
+
+## Value
+
+`.cubist_fit()` returns a fitted model of class `cubist`;
+`.cubist_predict()` returns a numeric vector with one prediction per row
+of `newdata`.

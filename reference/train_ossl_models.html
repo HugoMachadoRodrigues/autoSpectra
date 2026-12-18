@@ -11,7 +11,7 @@ with the same preprocessing predict_soil() applies."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">autoSpectra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,10 +64,10 @@ with the same preprocessing <code><a href="predict_soil.html">predict_soil()</a>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">train_ossl_models</span><span class="op">(</span></span>
 <span>  <span class="va">family_id</span>,</span>
-<span>  out_dir <span class="op">=</span> <span class="fu">.default_model_dir</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  <span class="va">out_dir</span>,</span>
 <span>  cache_dir <span class="op">=</span> <span class="fu"><a href="ossl_cache_dir.html">ossl_cache_dir</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  properties <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  download_if_missing <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  download_if_missing <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -81,7 +81,10 @@ with the same preprocessing <code><a href="predict_soil.html">predict_soil()</a>
 
 
 <dt id="arg-out-dir">out_dir<a class="anchor" aria-label="anchor" href="#arg-out-dir"></a></dt>
-<dd><p>Output root (default <code>.default_model_dir()</code>, see <code><a href="default_model_dir.html">default_model_dir</a></code>)</p></dd>
+<dd><p>Directory where the trained model files are written. There is
+no default: pass <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir()</a></code> for a trial run, or
+<code><a href="default_model_dir.html">default_model_dir()</a></code> to keep the models where <code><a href="predict_soil.html">predict_soil()</a></code>
+looks for them.</p></dd>
 
 
 <dt id="arg-cache-dir">cache_dir<a class="anchor" aria-label="anchor" href="#arg-cache-dir"></a></dt>
@@ -93,7 +96,8 @@ with the same preprocessing <code><a href="predict_soil.html">predict_soil()</a>
 
 
 <dt id="arg-download-if-missing">download_if_missing<a class="anchor" aria-label="anchor" href="#arg-download-if-missing"></a></dt>
-<dd><p>Auto-download OSSL data if missing</p></dd>
+<dd><p>Download missing OSSL files into <code>cache_dir</code>
+(default <code>FALSE</code>: nothing is written unless asked)</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

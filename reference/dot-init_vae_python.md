@@ -8,3 +8,8 @@ reconstruction loss in Python via reticulate.
 ``` r
 .init_vae_python()
 ```
+
+## Value
+
+Invisible `NULL`; called for its side effect of defining the Python
+classes once per session.

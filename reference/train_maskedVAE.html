@@ -11,7 +11,7 @@ learns to handle partial-coverage inputs typical of real instruments
 
     <a class="navbar-brand me-2" href="../index.html">autoSpectra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@ learns to handle partial-coverage inputs typical of real instruments
 <span>  <span class="va">prop</span>,</span>
 <span>  <span class="va">wavegrid</span>,</span>
 <span>  <span class="va">sensor_type</span>,</span>
-<span>  out_dir <span class="op">=</span> <span class="fu">.default_model_dir</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  <span class="va">out_dir</span>,</span>
 <span>  epochs <span class="op">=</span> <span class="fl">100L</span>,</span>
 <span>  batch_size <span class="op">=</span> <span class="fl">64L</span>,</span>
 <span>  val_split <span class="op">=</span> <span class="fl">0.15</span>,</span>
@@ -116,7 +116,10 @@ not yet preprocessed; uncovered bands <code>NA</code></p></dd>
 
 
 <dt id="arg-out-dir">out_dir<a class="anchor" aria-label="anchor" href="#arg-out-dir"></a></dt>
-<dd><p>Output root (default <code>.default_model_dir()</code>, see <code><a href="default_model_dir.html">default_model_dir</a></code>)</p></dd>
+<dd><p>Directory where the trained model files are written. There is
+no default: pass <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir()</a></code> for a trial run, or
+<code><a href="default_model_dir.html">default_model_dir()</a></code> to keep the models where <code><a href="predict_soil.html">predict_soil()</a></code>
+looks for them.</p></dd>
 
 
 <dt id="arg-epochs">epochs<a class="anchor" aria-label="anchor" href="#arg-epochs"></a></dt>

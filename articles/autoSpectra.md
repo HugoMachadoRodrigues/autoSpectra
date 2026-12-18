@@ -159,18 +159,23 @@ The trained models are published on
 once. Each family is fetched on its own (tens of MB) from the GitHub
 release of the latest Zenodo version and checked against its SHA256 sum;
 only if GitHub cannot be reached does the package fall back to the full
-Zenodo archive (2.6 GB). They are stored in
+Zenodo archive (2.6 GB). You choose where they are written:
+[`download_ossl_models()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/download_ossl_models.md)
+has no default directory.
 [`default_model_dir()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md),
-a folder in `tools::R_user_dir("autoSpectra", "data")`, or wherever
-`options(autoSpectra.model_dir = ...)` points.
+a folder in `tools::R_user_dir("autoSpectra", "data")` (or wherever
+`options(autoSpectra.model_dir = ...)` points), is where the prediction
+functions look by default, so it is the natural choice.
 
 ``` r
 
-download_ossl_models("OSSL_VisNIR_Cubist")   # one family
+d <- default_model_dir()
+download_ossl_models("OSSL_VisNIR_Cubist", model_dir = d)   # one family
 download_ossl_models(c("OSSL_VisNIR_PCAVAE", "OSSL_VisNIR_PCAVAE_800",
-                       "OSSL_VisNIR_PCAVAE_1000", "OSSL_VisNIR_PCAVAE_1350"))
-download_ossl_models()                       # default families
-download_ossl_models("all")                  # every published family
+                       "OSSL_VisNIR_PCAVAE_1000", "OSSL_VisNIR_PCAVAE_1350"),
+                     model_dir = d)
+download_ossl_models(model_dir = d)          # default families
+download_ossl_models("all", model_dir = d)   # every published family
 
 models_available()
 ```
@@ -306,15 +311,17 @@ checked by
 [`audit_release_archive()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/audit_release_archive.md)
 before it is uploaded.
 
-To retrain the models yourself, the data are downloaded from the
-official OSSL storage bucket into a cache in your user directory:
+To retrain the models yourself, download the data from the official OSSL
+storage bucket into a cache directory of your choice;
+[`ossl_cache_dir()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/ossl_cache_dir.md)
+is the one the other OSSL functions read by default:
 
 ``` r
 
-ossl_download()            # about 2 GB, cached locally
-ossl_cache_dir()           # where it went
+ossl_download(cache_dir = ossl_cache_dir())   # about 2 GB
 
-train_ossl_models("OSSL_VisNIR_Cubist", properties = "oc")
+train_ossl_models("OSSL_VisNIR_Cubist", out_dir = default_model_dir(),
+                  properties = "oc")
 ```
 
 ## Interactive use

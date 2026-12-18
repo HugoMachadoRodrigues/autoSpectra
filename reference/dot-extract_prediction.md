@@ -7,3 +7,8 @@ Extract the prediction head's output as a numeric vector
 ``` r
 .extract_prediction(mdl, X)
 ```
+
+## Value
+
+A numeric vector with one prediction per row of `X`, taken from the
+model's prediction head.

@@ -24,11 +24,11 @@ train_sensor_model(
   groups = NULL,
   model = c("auto", "cubist", "pca_vae"),
   pretrain = FALSE,
-  out_dir = .default_model_dir(),
+  out_dir,
   n_components = 120L,
   n_seeds = 5L,
   cache_dir = ossl_cache_dir(),
-  download_if_missing = TRUE,
+  download_if_missing = FALSE,
   seed = 42L
 )
 ```
@@ -74,7 +74,12 @@ train_sensor_model(
 
 - out_dir:
 
-  Root directory for the family's files
+  Root directory for the family's files. There is no default: pass
+  [`default_model_dir()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md)
+  to keep the family where
+  [`predict_soil()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_soil.md)
+  looks for models, or
+  [`tempdir()`](https://rdrr.io/r/base/tempfile.html) for a trial run.
 
 - n_components, n_seeds:
 

@@ -11,7 +11,7 @@ of a soil stays on one side of any split.
 neospectra_prepare(
   cache_dir = ossl_cache_dir(),
   properties = ossl_l1_properties,
-  download_if_missing = TRUE,
+  download_if_missing = FALSE,
   include_africa = FALSE
 )
 ```
@@ -28,7 +28,8 @@ neospectra_prepare(
 
 - download_if_missing:
 
-  Automatically download if files are absent
+  Download missing files into `cache_dir` (default `FALSE`: nothing is
+  written unless asked)
 
 - include_africa:
 

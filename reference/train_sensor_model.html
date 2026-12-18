@@ -21,7 +21,7 @@ but was more accurate with 1600."><meta property="og:image" content="https://Hug
 
     <a class="navbar-brand me-2" href="../index.html">autoSpectra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,11 +86,11 @@ but was more accurate with 1600.</p>
 <span>  groups <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"cubist"</span>, <span class="st">"pca_vae"</span><span class="op">)</span>,</span>
 <span>  pretrain <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  out_dir <span class="op">=</span> <span class="fu">.default_model_dir</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  <span class="va">out_dir</span>,</span>
 <span>  n_components <span class="op">=</span> <span class="fl">120L</span>,</span>
 <span>  n_seeds <span class="op">=</span> <span class="fl">5L</span>,</span>
 <span>  cache_dir <span class="op">=</span> <span class="fu"><a href="ossl_cache_dir.html">ossl_cache_dir</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  download_if_missing <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  download_if_missing <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">42L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -136,7 +136,9 @@ storage if missing and <code>download_if_missing = TRUE</code>)</p></dd>
 
 
 <dt id="arg-out-dir">out_dir<a class="anchor" aria-label="anchor" href="#arg-out-dir"></a></dt>
-<dd><p>Root directory for the family's files</p></dd>
+<dd><p>Root directory for the family's files. There is no default:
+pass <code><a href="default_model_dir.html">default_model_dir()</a></code> to keep the family where
+<code><a href="predict_soil.html">predict_soil()</a></code> looks for models, or <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir()</a></code> for a trial run.</p></dd>
 
 
 <dt id="arg-n-components-n-seeds">n_components, n_seeds<a class="anchor" aria-label="anchor" href="#arg-n-components-n-seeds"></a></dt>

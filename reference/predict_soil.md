@@ -60,9 +60,23 @@ Data frame with `Soil_ID`, one column per predicted property, and (when
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-# Needs the pre-trained models: download_ossl_models()
-# 'spectra' is a data frame with Soil_ID and one column per wavelength (nm)
-predict_soil(spectra, "OSSL_VisNIR_PCAVAE", with_pi = TRUE)
-} # }
+# \donttest{
+# Downloads the Cubist models (about 30 MB) into a temporary directory
+d <- file.path(tempdir(), "autoSpectra-models")
+download_ossl_models("OSSL_VisNIR_Cubist", model_dir = d)
+#> autoSpectra: [OSSL_VisNIR_Cubist] already downloaded (23 model artefacts in '/tmp/RtmpiryMSs/autoSpectra-models/OSSL_VisNIR_Cubist/models').
+#>   Use overwrite = TRUE to re-download.
+
+# One made-up reflectance spectrum, 400-2500 nm every 2 nm, for illustration;
+# real input has one row per sample and one column per wavelength (nm)
+wl   <- seq(400, 2500, by = 2)
+refl <- 0.10 + 0.30 * (wl - 400) / 2100 - 0.05 * exp(-((wl - 1900) / 40)^2)
+spectra <- data.frame(Soil_ID = "S1", t(refl), check.names = FALSE)
+names(spectra)[-1] <- wl
+
+predict_soil(spectra, "OSSL_VisNIR_Cubist", properties = c("oc", "clay.tot"),
+             model_dir = d, with_pi = TRUE)
+#>   Soil_ID       oc   oc_lo    oc_hi clay.tot clay.tot_lo clay.tot_hi
+#> 1      S1 20.52879 4.69577 80.37423 38.56294    30.71554    46.41034
+# }
 ```

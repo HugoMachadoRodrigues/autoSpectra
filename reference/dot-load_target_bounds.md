@@ -9,3 +9,8 @@ than failing.
 ``` r
 .load_target_bounds(family_id, prop, model_dir)
 ```
+
+## Value
+
+A list with numeric elements `lo` and `hi` (the calibration range of the
+target), or `NULL` when the model has no stored range.

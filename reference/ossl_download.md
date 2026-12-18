@@ -6,7 +6,7 @@ Download all three OSSL components (VisNIR, MIR, soillab)
 
 ``` r
 ossl_download(
-  cache_dir = ossl_cache_dir(),
+  cache_dir,
   force = FALSE,
   components = c("visnir", "mir", "soillab")
 )
@@ -16,7 +16,10 @@ ossl_download(
 
 - cache_dir:
 
-  Local directory for caching
+  Directory where the files are written. There is no default: pass
+  [`ossl_cache_dir()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/ossl_cache_dir.md)
+  to use the package's cache, which the other OSSL functions read by
+  default.
 
 - force:
 

@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">autoSpectra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -279,16 +279,20 @@ own spectra with <code><a href="../reference/train_sensor_model.html">train_sens
 them once. Each family is fetched on its own (tens of MB) from the
 GitHub release of the latest Zenodo version and checked against its
 SHA256 sum; only if GitHub cannot be reached does the package fall back
-to the full Zenodo archive (2.6 GB). They are stored in
+to the full Zenodo archive (2.6 GB). You choose where they are written:
+<code><a href="../reference/download_ossl_models.html">download_ossl_models()</a></code> has no default directory.
 <code><a href="../reference/default_model_dir.html">default_model_dir()</a></code>, a folder in
-<code>tools::R_user_dir("autoSpectra", "data")</code>, or wherever
-<code>options(autoSpectra.model_dir = ...)</code> points.</p>
+<code>tools::R_user_dir("autoSpectra", "data")</code> (or wherever
+<code>options(autoSpectra.model_dir = ...)</code> points), is where the
+prediction functions look by default, so it is the natural choice.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/download_ossl_models.html">download_ossl_models</a></span><span class="op">(</span><span class="st">"OSSL_VisNIR_Cubist"</span><span class="op">)</span>   <span class="co"># one family</span></span>
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/default_model_dir.html">default_model_dir</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/download_ossl_models.html">download_ossl_models</a></span><span class="op">(</span><span class="st">"OSSL_VisNIR_Cubist"</span>, model_dir <span class="op">=</span> <span class="va">d</span><span class="op">)</span>   <span class="co"># one family</span></span>
 <span><span class="fu"><a href="../reference/download_ossl_models.html">download_ossl_models</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"OSSL_VisNIR_PCAVAE"</span>, <span class="st">"OSSL_VisNIR_PCAVAE_800"</span>,</span>
-<span>                       <span class="st">"OSSL_VisNIR_PCAVAE_1000"</span>, <span class="st">"OSSL_VisNIR_PCAVAE_1350"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/download_ossl_models.html">download_ossl_models</a></span><span class="op">(</span><span class="op">)</span>                       <span class="co"># default families</span></span>
-<span><span class="fu"><a href="../reference/download_ossl_models.html">download_ossl_models</a></span><span class="op">(</span><span class="st">"all"</span><span class="op">)</span>                  <span class="co"># every published family</span></span>
+<span>                       <span class="st">"OSSL_VisNIR_PCAVAE_1000"</span>, <span class="st">"OSSL_VisNIR_PCAVAE_1350"</span><span class="op">)</span>,</span>
+<span>                     model_dir <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/download_ossl_models.html">download_ossl_models</a></span><span class="op">(</span>model_dir <span class="op">=</span> <span class="va">d</span><span class="op">)</span>          <span class="co"># default families</span></span>
+<span><span class="fu"><a href="../reference/download_ossl_models.html">download_ossl_models</a></span><span class="op">(</span><span class="st">"all"</span>, model_dir <span class="op">=</span> <span class="va">d</span><span class="op">)</span>   <span class="co"># every published family</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/models_available.html">models_available</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>The PCA-VAE and window families also need the soilVAE package and its
@@ -426,13 +430,15 @@ applicability-domain check is what tells you a sample is unfamiliar.</p>
 contain only model parameters and aggregate statistics. Every release
 archive is checked by <code><a href="../reference/audit_release_archive.html">audit_release_archive()</a></code> before it is
 uploaded.</p>
-<p>To retrain the models yourself, the data are downloaded from the
-official OSSL storage bucket into a cache in your user directory:</p>
+<p>To retrain the models yourself, download the data from the official
+OSSL storage bucket into a cache directory of your choice;
+<code><a href="../reference/ossl_cache_dir.html">ossl_cache_dir()</a></code> is the one the other OSSL functions read
+by default:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ossl_download.html">ossl_download</a></span><span class="op">(</span><span class="op">)</span>            <span class="co"># about 2 GB, cached locally</span></span>
-<span><span class="fu"><a href="../reference/ossl_cache_dir.html">ossl_cache_dir</a></span><span class="op">(</span><span class="op">)</span>           <span class="co"># where it went</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ossl_download.html">ossl_download</a></span><span class="op">(</span>cache_dir <span class="op">=</span> <span class="fu"><a href="../reference/ossl_cache_dir.html">ossl_cache_dir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>   <span class="co"># about 2 GB</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/train_ossl_models.html">train_ossl_models</a></span><span class="op">(</span><span class="st">"OSSL_VisNIR_Cubist"</span>, properties <span class="op">=</span> <span class="st">"oc"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/train_ossl_models.html">train_ossl_models</a></span><span class="op">(</span><span class="st">"OSSL_VisNIR_Cubist"</span>, out_dir <span class="op">=</span> <span class="fu"><a href="../reference/default_model_dir.html">default_model_dir</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>                  properties <span class="op">=</span> <span class="st">"oc"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="interactive-use">Interactive use<a class="anchor" aria-label="anchor" href="#interactive-use"></a>

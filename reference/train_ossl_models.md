@@ -14,10 +14,10 @@ applies.
 ``` r
 train_ossl_models(
   family_id,
-  out_dir = .default_model_dir(),
+  out_dir,
   cache_dir = ossl_cache_dir(),
   properties = NULL,
-  download_if_missing = TRUE,
+  download_if_missing = FALSE,
   ...
 )
 ```
@@ -30,8 +30,13 @@ train_ossl_models(
 
 - out_dir:
 
-  Output root (default `.default_model_dir()`, see
-  [`default_model_dir`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md))
+  Directory where the trained model files are written. There is no
+  default: pass [`tempdir()`](https://rdrr.io/r/base/tempfile.html) for
+  a trial run, or
+  [`default_model_dir()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md)
+  to keep the models where
+  [`predict_soil()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_soil.md)
+  looks for them.
 
 - cache_dir:
 
@@ -43,7 +48,8 @@ train_ossl_models(
 
 - download_if_missing:
 
-  Auto-download OSSL data if missing
+  Download missing OSSL files into `cache_dir` (default `FALSE`: nothing
+  is written unless asked)
 
 - ...:
 

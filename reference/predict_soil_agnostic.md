@@ -57,8 +57,12 @@ Rows that cover no window get `NA` predictions and a warning.
 
 ``` r
 if (FALSE) { # \dontrun{
-# Needs the window models: download_ossl_models(c("OSSL_VisNIR_PCAVAE",
-#   "OSSL_VisNIR_PCAVAE_800", "OSSL_VisNIR_PCAVAE_1000", "OSSL_VisNIR_PCAVAE_1350"))
-predict_soil_agnostic(spectra, sensor = "visnir")
+# Not run: the PCA-VAE window models need Python with TensorFlow (through
+# the 'soilVAE' package) and a download of about 1 GB.
+d <- default_model_dir()
+download_ossl_models(c("OSSL_VisNIR_PCAVAE", "OSSL_VisNIR_PCAVAE_800",
+  "OSSL_VisNIR_PCAVAE_1000", "OSSL_VisNIR_PCAVAE_1350"), model_dir = d)
+# 'spectra': a data frame with Soil_ID and one column per wavelength (nm)
+predict_soil_agnostic(spectra, sensor = "visnir", model_dir = d)
 } # }
 ```

@@ -1,6 +1,51 @@
 # Changelog
 
-## autoSpectra (development version)
+## autoSpectra 0.5.2
+
+### Breaking changes (CRAN policy on writing files)
+
+- Functions that write files no longer have a default directory, so
+  nothing is written to the user’s file space unless a directory is
+  given: `download_ossl_models(model_dir = )`,
+  `ossl_download(cache_dir = )`, `ossl_download_file(cache_dir = )`, and
+  `out_dir` of
+  [`train_cubist_pca()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_cubist_pca.md),
+  [`train_pca_vae()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_pca_vae.md),
+  [`train_soilVAE()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_soilVAE.md),
+  [`train_maskedVAE()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_maskedVAE.md),
+  [`train_sensor_model()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_sensor_model.md)
+  and
+  [`train_ossl_models()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_ossl_models.md).
+  Pass
+  [`default_model_dir()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/default_model_dir.md)
+  or
+  [`ossl_cache_dir()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/ossl_cache_dir.md)
+  to keep the previous locations, which the reading functions still use
+  by default.
+- [`ossl_prepare()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/ossl_prepare.md),
+  [`neospectra_prepare()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/neospectra_prepare.md),
+  [`train_ossl_models()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_ossl_models.md)
+  and
+  [`train_sensor_model()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/train_sensor_model.md)
+  no longer download missing OSSL files unless
+  `download_if_missing = TRUE`.
+
+### Documentation
+
+- Every exported object and function documents its return value,
+  including `model_registry`, `ossl_l1_properties`,
+  `ossl_l1_log_transform`, `ossl_l1_labels`, `ossl_visnir_instruments`
+  and `ossl_mir_instruments`.
+- The examples of
+  [`download_ossl_models()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/download_ossl_models.md)
+  and
+  [`predict_soil()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/predict_soil.md)
+  now run (in `\donttest{}`), downloading the Cubist models into
+  [`tempdir()`](https://rdrr.io/r/base/tempfile.html).
+- Messages that pointed to `ossl_download('mir')` now give the correct
+  call, `ossl_download_file('mir', cache_dir = ossl_cache_dir())`.
+
+### Other changes
 
 - [`cv_train_property()`](https://HugoMachadoRodrigues.github.io/autoSpectra/reference/cv_train_property.md)
   now records, for every fold, the labelled samples available to the

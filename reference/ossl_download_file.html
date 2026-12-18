@@ -13,7 +13,7 @@ source into their own local cache."><meta property="og:image" content="https://H
 
     <a class="navbar-brand me-2" href="../index.html">autoSpectra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@ source into their own local cache.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ossl_download_file</span><span class="op">(</span></span>
 <span>  component <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"visnir"</span>, <span class="st">"mir"</span>, <span class="st">"soillab"</span>, <span class="st">"neospectra_nir"</span>, <span class="st">"neospectra_soillab"</span>,</span>
 <span>    <span class="st">"neospectra_soilsite"</span><span class="op">)</span>,</span>
-<span>  cache_dir <span class="op">=</span> <span class="fu"><a href="ossl_cache_dir.html">ossl_cache_dir</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  <span class="va">cache_dir</span>,</span>
 <span>  force <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -83,7 +83,9 @@ library files "neospectra_nir", "neospectra_soillab", "neospectra_soilsite"</p><
 
 
 <dt id="arg-cache-dir">cache_dir<a class="anchor" aria-label="anchor" href="#arg-cache-dir"></a></dt>
-<dd><p>Local directory for caching (default: ossl_cache_dir())</p></dd>
+<dd><p>Directory where the file is written. There is no default:
+pass <code><a href="ossl_cache_dir.html">ossl_cache_dir()</a></code> to use the package's cache, which the other
+OSSL functions read by default.</p></dd>
 
 
 <dt id="arg-force">force<a class="anchor" aria-label="anchor" href="#arg-force"></a></dt>

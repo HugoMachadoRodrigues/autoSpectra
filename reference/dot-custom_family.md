@@ -10,3 +10,8 @@ are not in `model_registry`; their description is stored in
 ``` r
 .custom_family(id, model_dir)
 ```
+
+## Value
+
+The family description (a list, as in `model_registry`) read from
+`family.rds`, or `NULL` when the file does not exist.

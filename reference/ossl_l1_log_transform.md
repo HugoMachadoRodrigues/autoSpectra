@@ -16,6 +16,12 @@ ossl_l1_log_transform
 
 A character vector of property codes.
 
+## Value
+
+A character vector with the subset of `ossl_l1_properties` that are
+modelled on the `log1p` scale and back-transformed with `expm1` after
+prediction.
+
 ## Examples
 
 ``` r

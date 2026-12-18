@@ -17,6 +17,17 @@ model_registry
 
 A named list of model family definitions.
 
+## Value
+
+A named list with one element per model family, named by family
+identifier. Each element is a list with the fields `id`, `label`,
+`sensor_type` (`"visnir"` or `"mir"`), `algorithm` (`"cubist_pca"`,
+`"pca_vae"` or `"vae_masked"`), `wavegrid` (the spectral grid the model
+expects), `preprocess` (the preprocessing steps), `properties` (the soil
+properties it predicts), `instruments` and the source, OSSL version and
+citation of the training data. It is an object, not a function, so it
+takes no arguments.
+
 ## Details
 
 All families share the same OSSL spectral grids: VisNIR: 350-2500 nm at

@@ -15,6 +15,11 @@ ossl_l1_properties
 
 A character vector of property codes.
 
+## Value
+
+A character vector of OSSL Level-1 property codes (for example `"oc"`
+for organic carbon), one per soil property the models can predict.
+
 ## Examples
 
 ``` r

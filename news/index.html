@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">autoSpectra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,10 +50,25 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="autospectra-development-version">autoSpectra (development version)<a class="anchor" aria-label="anchor" href="#autospectra-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.5.2" id="autospectra-052">autoSpectra 0.5.2<a class="anchor" aria-label="anchor" href="#autospectra-052"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-cran-policy-on-writing-files-0-5-2">Breaking changes (CRAN policy on writing files)<a class="anchor" aria-label="anchor" href="#breaking-changes-cran-policy-on-writing-files-0-5-2"></a></h3>
+<ul><li>Functions that write files no longer have a default directory, so nothing is written to the user’s file space unless a directory is given: <code>download_ossl_models(model_dir = )</code>, <code>ossl_download(cache_dir = )</code>, <code>ossl_download_file(cache_dir = )</code>, and <code>out_dir</code> of <code><a href="../reference/train_cubist_pca.html">train_cubist_pca()</a></code>, <code><a href="../reference/train_pca_vae.html">train_pca_vae()</a></code>, <code><a href="../reference/train_soilVAE.html">train_soilVAE()</a></code>, <code><a href="../reference/train_maskedVAE.html">train_maskedVAE()</a></code>, <code><a href="../reference/train_sensor_model.html">train_sensor_model()</a></code> and <code><a href="../reference/train_ossl_models.html">train_ossl_models()</a></code>. Pass <code><a href="../reference/default_model_dir.html">default_model_dir()</a></code> or <code><a href="../reference/ossl_cache_dir.html">ossl_cache_dir()</a></code> to keep the previous locations, which the reading functions still use by default.</li>
+<li>
+<code><a href="../reference/ossl_prepare.html">ossl_prepare()</a></code>, <code><a href="../reference/neospectra_prepare.html">neospectra_prepare()</a></code>, <code><a href="../reference/train_ossl_models.html">train_ossl_models()</a></code> and <code><a href="../reference/train_sensor_model.html">train_sensor_model()</a></code> no longer download missing OSSL files unless <code>download_if_missing = TRUE</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-0-5-2">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-5-2"></a></h3>
+<ul><li>Every exported object and function documents its return value, including <code>model_registry</code>, <code>ossl_l1_properties</code>, <code>ossl_l1_log_transform</code>, <code>ossl_l1_labels</code>, <code>ossl_visnir_instruments</code> and <code>ossl_mir_instruments</code>.</li>
+<li>The examples of <code><a href="../reference/download_ossl_models.html">download_ossl_models()</a></code> and <code><a href="../reference/predict_soil.html">predict_soil()</a></code> now run (in <code>\donttest{}</code>), downloading the Cubist models into <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir()</a></code>.</li>
+<li>Messages that pointed to <code>ossl_download('mir')</code> now give the correct call, <code>ossl_download_file('mir', cache_dir = ossl_cache_dir())</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-changes-0-5-2">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-5-2"></a></h3>
 <ul><li>
 <code><a href="../reference/cv_train_property.html">cv_train_property()</a></code> now records, for every fold, the labelled samples available to the regression (<code>n_train</code>) next to the spectra the PCA was fitted on (<code>n_pca</code>), and returns how many folds were analysed and how many were skipped for having fewer than 50 training or 5 test samples (<code>n_folds</code>, <code>n_folds_analysed</code>, <code>n_folds_skipped</code>). Skipped folds are now reported as they happen.</li>
 </ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.1" id="autospectra-051">autoSpectra 0.5.1<a class="anchor" aria-label="anchor" href="#autospectra-051"></a></h2>
 <div class="section level3">

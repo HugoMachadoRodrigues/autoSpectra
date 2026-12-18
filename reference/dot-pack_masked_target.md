@@ -8,3 +8,8 @@ reconstruction target
 ``` r
 .pack_masked_target(spec, mask)
 ```
+
+## Value
+
+A numeric matrix with the same number of rows as `spec` and twice its
+columns: the target spectrum followed by its mask.

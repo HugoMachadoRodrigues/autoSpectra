@@ -717,9 +717,9 @@ in [Data Citations](#data-citations).
 
 ``` r
 
-ossl_download()          # VisNIR + MIR + soillab (~2 GB)
-ossl_download("visnir")  # VisNIR only
-ossl_download("mir")     # MIR only
+ossl_download(cache_dir = ossl_cache_dir())                             # VisNIR + MIR + soillab (~2 GB)
+ossl_download(cache_dir = ossl_cache_dir(), components = "visnir")      # VisNIR only
+ossl_download(cache_dir = ossl_cache_dir(), components = "mir")         # MIR only
 ```
 
 | OSSL Level | Description                                                   |
@@ -775,12 +775,14 @@ library(autoSpectra)
 
 # One-time download (VisNIR/MIR PCA-VAE + Cubist). Only the requested
 # families are fetched, checked against their SHA256 sums.
-download_ossl_models()
+# default_model_dir() is where predict_soil() looks by default.
+download_ossl_models(model_dir = default_model_dir())
 
 # Or pick exactly what you need
 download_ossl_models(c("OSSL_VisNIR_PCAVAE", "OSSL_VisNIR_PCAVAE_800",
-                       "OSSL_VisNIR_PCAVAE_1000", "OSSL_VisNIR_PCAVAE_1350"))  # VisNIR, any range
-download_ossl_models("all")                                    # every published family
+                       "OSSL_VisNIR_PCAVAE_1000", "OSSL_VisNIR_PCAVAE_1350"),
+                     model_dir = default_model_dir())             # VisNIR, any range
+download_ossl_models("all", model_dir = default_model_dir())      # every published family
 ```
 
 > The PCA-VAE, NeoSpectra and KSSL families are published from the
@@ -847,7 +849,7 @@ run_autoSpectra()
 
 ``` r
 
-ossl_download()                    # ~2 GB, cached locally
+ossl_download(cache_dir = ossl_cache_dir())   # ~2 GB
 ```
 
 ``` bash

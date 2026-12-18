@@ -10,7 +10,7 @@ ossl_prepare(
   sensor_type = c("visnir", "mir", "neospectra"),
   cache_dir = ossl_cache_dir(),
   properties = ossl_l1_properties,
-  download_if_missing = TRUE
+  download_if_missing = FALSE
 )
 ```
 
@@ -31,7 +31,8 @@ ossl_prepare(
 
 - download_if_missing:
 
-  Automatically download if files are absent
+  Download missing files into `cache_dir` (default `FALSE`: nothing is
+  written unless asked)
 
 ## Value
 

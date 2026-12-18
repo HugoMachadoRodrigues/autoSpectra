@@ -12,6 +12,11 @@ ossl_mir_instruments
 
 A character vector of instrument names.
 
+## Value
+
+A character vector with the names of the mid-infrared instruments whose
+scans make up the OSSL v1.2 MIR library.
+
 ## Examples
 
 ``` r

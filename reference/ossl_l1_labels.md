@@ -12,6 +12,11 @@ ossl_l1_labels
 
 A named character vector (property code to label).
 
+## Value
+
+A named character vector: names are OSSL property codes and values are
+readable labels with units, used in plots and tables.
+
 ## Examples
 
 ``` r

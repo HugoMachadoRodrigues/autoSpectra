@@ -13,7 +13,7 @@ stays on one side of any split."><meta property="og:image" content="https://Hugo
 
     <a class="navbar-brand me-2" href="../index.html">autoSpectra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@ stays on one side of any split.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">neospectra_prepare</span><span class="op">(</span></span>
 <span>  cache_dir <span class="op">=</span> <span class="fu"><a href="ossl_cache_dir.html">ossl_cache_dir</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  properties <span class="op">=</span> <span class="va">ossl_l1_properties</span>,</span>
-<span>  download_if_missing <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  download_if_missing <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  include_africa <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -86,7 +86,8 @@ stays on one side of any split.</p>
 
 
 <dt id="arg-download-if-missing">download_if_missing<a class="anchor" aria-label="anchor" href="#arg-download-if-missing"></a></dt>
-<dd><p>Automatically download if files are absent</p></dd>
+<dd><p>Download missing files into <code>cache_dir</code>
+(default <code>FALSE</code>: nothing is written unless asked)</p></dd>
 
 
 <dt id="arg-include-africa">include_africa<a class="anchor" aria-label="anchor" href="#arg-include-africa"></a></dt>
